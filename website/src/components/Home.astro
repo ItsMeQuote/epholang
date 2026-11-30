@@ -4,7 +4,7 @@ import { code, outputs } from "../data/programs";
 import Code from "./Code.astro";
 import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import { base, repo, url, t, features, limits, type Lang } from "../data/site";
-import release from "../data/release.json";
+import { currentVersion } from "../data/site";
 const { lang } = Astro.props as { lang: Lang };
 const tr = (ru: string, en: string) => t(lang, ru, en);
 ---
@@ -18,7 +18,7 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
         width="40"
         height="48"
       />
-      <span class="version">{release.name}</span>
+      <span class="version">{currentVersion}</span>
     </div>
     <span class="eyebrow">
       {tr(
@@ -50,8 +50,8 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
     </div>
     <p class="small-note">
       {tr(
-        ru.alphaTheLanguageIsEvolvingAndItsRules,
-        "Alpha: the language is evolving and its rules may change.",
+        ru.theLanguageIsEvolvingAndItsRules,
+        "The language is evolving and its rules may change.",
       )}
     </p>
   </div>

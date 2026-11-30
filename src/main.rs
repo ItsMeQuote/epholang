@@ -5105,15 +5105,64 @@ fn execute(source: &str) -> Result<(), Failure> {
     Interpreter::new().run(&program).map_err(Failure::Runtime)
 }
 
+const HELP: &str = "Epholang — Programming Language Interpreter
+
+Usage:
+  epholang <command> [arguments]
+  epholang [option]
+
+Commands:
+  run <file.epho>             Check and execute a program
+  check <file.epho>           Perform static checking
+  tokens <file.epho>          Display lexer tokens
+  parse <file.epho>           Display the syntax tree
+  format <file.epho>          Format a source file
+  format --check <file.epho>  Check source formatting
+
+Options:
+  --help                      Display this help message
+  --version                   Display version information";
+
+fn usage(arguments: &str) -> ! {
+    eprintln!("Usage: epholang {arguments}");
+    std::process::exit(1);
+}
+
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    let args: Vec<String> = env::args().skip(1).collect();
+    let Some(command) = args.first().map(String::as_str) else {
+        println!("{HELP}");
+        return;
+    };
+    let (path, format_check) = match command {
+        "--help" if args.len() == 1 => {
+            println!("{HELP}");
+            return;
+        }
+        "--version" if args.len() == 1 => {
+            println!("Epholang v{}", env!("CARGO_PKG_VERSION"));
+            return;
+        }
+        option @ ("--help" | "--version") => usage(option),
+        "format" => match &args[1..] {
+            [flag, path] if flag == "--check" => (path, true),
+            [path] if path != "--check" => (path, false),
+            _ => usage("format [--check] <file.epho>"),
+        },
+        cmd @ ("run" | "check" | "tokens" | "parse") => match &args[1..] {
+            [path] => (path, false),
+            _ => usage(&format!("{cmd} <file.epho>")),
+        },
+        other => {
+            eprintln!(
+                "Unknown command '{other}'.\nRun 'epholang --help' to see available commands."
+            );
+            std::process::exit(1);
+        }
+    };
 
     // Formatting needs valid syntax and also works on statically invalid code.
-    let format_check = args.len() == 4 && args[1] == "format" && args[2] == "--check";
-    let format_write = args.len() == 3 && args[1] == "format";
-
-    if format_check || format_write {
-        let path = if format_check { &args[3] } else { &args[2] };
+    if command == "format" {
         let source = match fs::read_to_string(path) {
             Ok(source) => source,
             Err(error) => {
@@ -5149,20 +5198,6 @@ fn main() {
         return;
     }
 
-    if args.len() != 3 {
-        eprintln!("Usage:");
-        eprintln!("  epholang tokens <file.epho>");
-        eprintln!("  epholang parse <file.epho>");
-        eprintln!("  epholang check <file.epho>");
-        eprintln!("  epholang run <file.epho>");
-        eprintln!("  epholang format <file.epho>");
-        eprintln!("  epholang format --check <file.epho>");
-        std::process::exit(1);
-    }
-
-    let command = &args[1];
-    let path = &args[2];
-
     let source = match fs::read_to_string(path) {
         Ok(source) => source,
 
@@ -5172,7 +5207,7 @@ fn main() {
         }
     };
 
-    let result = match command.as_str() {
+    let result = match command {
         "tokens" => lex(&source).map_err(Failure::Syntax).map(|tokens| {
             for token in tokens {
                 println!("{:?}", token);
@@ -5189,10 +5224,7 @@ fn main() {
 
         "run" => execute(&source),
 
-        _ => {
-            eprintln!("Unknown command '{}'", command);
-            std::process::exit(1);
-        }
+        _ => unreachable!("command validated before opening source"),
     };
 
     if let Err(failure) = result {

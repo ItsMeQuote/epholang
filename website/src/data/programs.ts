@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import snapshot from "./outputs.json";
-import release from "./release.json";
+import { currentVersion } from "./site";
 export const outputs: Record<string, string> = snapshot;
 export const code = (file: string) =>
   readFileSync(
@@ -9,5 +9,5 @@ export const code = (file: string) =>
   ).trimEnd();
 export const buildCode =
   "git clone https://github.com/ItsMeQuote/epholang.git\ncd epholang\ngit checkout " +
-  release.tag +
+  currentVersion +
   "\ncargo build --release --locked";

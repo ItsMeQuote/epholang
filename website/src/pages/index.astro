@@ -1,6 +1,6 @@
 ---
 import { ru } from "../data/site.ru";
-import release from "../data/release.json";
+import { currentVersion } from "../data/site";
 import Layout from "../components/Layout.astro";
 import "../styles/global.css";
 ---
@@ -19,7 +19,7 @@ import "../styles/global.css";
         height="58"
         alt="Epholang"
       />
-      <span class="version">{release.name}</span>
+      <span class="version">{currentVersion}</span>
     </div>
     <h1>Explicit by design.</h1>
     <p style="text-align:center">

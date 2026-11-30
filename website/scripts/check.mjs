@@ -4,14 +4,14 @@ const r = JSON.parse(readFileSync("src/data/release.json", "utf8"));
 assert(
   r.tag &&
     r.name &&
-    r.url === `https://github.com/ItsMeQuote/epholang/releases/tag/${r.tag}`,
+    (r.draft ? r.url.startsWith("https://github.com/ItsMeQuote/epholang/releases/") : r.url === `https://github.com/ItsMeQuote/epholang/releases/tag/${r.tag}`),
 );
 assert(r.prerelease === true || r.prerelease === false);
 for (const a of r.assets) {
-  assert(["interpreter", "editor"].includes(a.kind));
+  assert(["interpreter", "editor", "checksums"].includes(a.kind));
   assert(
     a.url.startsWith(
-      `https://github.com/ItsMeQuote/epholang/releases/download/${r.tag}/`,
+      `https://github.com/ItsMeQuote/epholang/releases/download/${r.draft ? "" : r.tag + "/"}`,
     ),
   );
   assert(
