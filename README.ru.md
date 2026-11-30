@@ -24,9 +24,7 @@
 
 ---
 
-Текущая версия — Epholang 0.3.1. Команды `epholang` и `epholang --help` выводят справку. Проверить установленную версию можно командой `epholang --version`.
-
-[Руководство по β](https://github.com/ItsMeQuote/epholang/wiki/Guide.ru) · [Главы по задачам (EN)](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [План развития](ROADMAP.ru.md) · [Переход с 0.2 на 0.3](MIGRATION.ru.md)
+[Руководство по β](https://github.com/ItsMeQuote/epholang/wiki/Guide.ru) · [Главы по задачам (EN)](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [План развития](ROADMAP.ru.md) · [Переход с 0.2 на 0.3](MIGRATION.ru.md) · [Установить 0.3.1](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1)
 
 ## Почему Epholang?
 
