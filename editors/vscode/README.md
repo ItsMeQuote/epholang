@@ -1,11 +1,11 @@
 # Epholang for VS Code
 
-This extension supports Epholang 0.3 Beta. It provides TextMate highlighting, snippets, tab-based indentation and formatting through EphoFMT.
+This extension supports Epholang 0.3.1. It provides TextMate highlighting, snippets, tab-based indentation and formatting through EphoFMT.
 
 ## Install
 
-1. Download `epholang-language-0.3.0.vsix` and the matching CLI from the [0.3.0 release](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.0).
-2. Choose **Extensions → Install from VSIX** or run `code --install-extension epholang-language-0.3.0.vsix`.
+1. Download `epholang-language-0.3.1.vsix` and the matching CLI from the [0.3.1 release](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1).
+2. Choose **Extensions → Install from VSIX** or run `code --install-extension epholang-language-0.3.1.vsix`.
 3. Open an `.epho` file and verify that the language mode reads **Epholang**.
 
 ## Configure EphoFMT

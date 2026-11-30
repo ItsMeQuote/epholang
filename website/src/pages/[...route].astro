@@ -1,5 +1,5 @@
 ---
-import release from "../data/release.json";
+import { currentVersion } from "../data/site";
 import Layout from "../components/Layout.astro";
 import { slugs, labels, descriptions, type Lang } from "../data/site";
 import "../styles/global.css";
@@ -31,7 +31,7 @@ const index = slugs.indexOf(slug as (typeof slugs)[number]);
     {slug === "" && <Home lang={lang} />}
     {slug !== "" && (
       <div class="page-head">
-        <span class="eyebrow">Epholang / {release.name}</span>
+        <span class="eyebrow">Epholang / {currentVersion}</span>
         <h1>{labels[lang][index]}</h1>
         <p class="lead">{descriptions[lang][index]}</p>
       </div>

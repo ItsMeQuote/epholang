@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ItsMeQuote/epholang/releases"><img src="https://img.shields.io/badge/версия-0.3.0%20(Beta)-blue" alt="Версия"></a>
+  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/версия-0.3.1-blue" alt="Версия"></a>
   <img src="https://img.shields.io/badge/реализация-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Звёзды"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ItsMeQuote/epholang" alt="Лицензия"></a>
@@ -23,6 +23,8 @@
 <p align="center"><a href="README.md">English</a> &bull; <strong>Русский</strong></p>
 
 ---
+
+Текущая версия — Epholang 0.3.1. Команды `epholang` и `epholang --help` выводят справку. Проверить установленную версию можно командой `epholang --version`.
 
 [Руководство по β](https://github.com/ItsMeQuote/epholang/wiki/Guide.ru) · [Главы по задачам (EN)](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [План развития](ROADMAP.ru.md) · [Переход с 0.2 на 0.3](MIGRATION.ru.md)
 
@@ -74,10 +76,10 @@ Output("Сумма = #{math:Sum(numbers)}\n")
 
 ### Скачать или собрать
 
-Соберите интерпретатор из той же копии исходников, чтобы запустить примеры из этого руководства. Опубликованные сборки и соответствующие расширения доступны в [Releases](https://github.com/ItsMeQuote/epholang/releases). Для сборки потребуется стабильный [Rust](https://www.rust-lang.org/tools/install).
+Соберите интерпретатор из той же копии исходников, чтобы запустить примеры из этого руководства. Опубликованные сборки и соответствующие расширения доступны в [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1). Для сборки потребуется стабильный [Rust](https://www.rust-lang.org/tools/install).
 
 ```sh
-git clone https://github.com/ItsMeQuote/epholang.git
+git clone --branch 0.3.1 https://github.com/ItsMeQuote/epholang.git
 cd epholang
 cargo build --release --locked
 ```

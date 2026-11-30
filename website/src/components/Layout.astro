@@ -1,7 +1,7 @@
 ---
 import { ru } from "../data/site.ru";
 import { Menu, ArrowUpRight } from "@lucide/astro";
-import { base, repo, slugs, labels, url, t, type Lang } from "../data/site";
+import { currentVersion, base, repo, slugs, labels, url, t, type Lang } from "../data/site";
 interface Props {
   lang: Lang;
   title: string;
@@ -115,7 +115,7 @@ const canonical = new URL(noindex ? Astro.url.pathname : root ? base : url(lang,
       <div class="footer-inner">
         <div>
           <a class="brand" href={url(lang)}>
-            Epholang<span class="version">Alpha</span>
+            Epholang<span class="version">{currentVersion}</span>
           </a>
           <p>
             {t(

@@ -4,6 +4,10 @@
 
 All notable changes to Epholang are recorded here.
 
+## 0.3.1
+
+Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.
+
 ## 0.3.0 ("Beta") — November 24, 2026
 
 ### Breaking changes
@@ -24,7 +28,7 @@ All notable changes to Epholang are recorded here.
 
 - Added EphoFMT to the CLI and VS Code integration with indentation-aware highlighting and snippets.
 - The Beta package includes Windows, macOS, glibc Linux and musl Linux builds for x86-64 and ARM64, a VSIX, and SHA256SUMS.
-- See the [migration guide](MIGRATION.md) and [release notes](RELEASE.md) for examples and installation.
+- See the [migration guide](MIGRATION.md) and [release notes](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.0) for examples and installation.
 
 ## 0.2.0 alpha
 

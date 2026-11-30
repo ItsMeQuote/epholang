@@ -6,7 +6,7 @@ This document outlines the development of Epholang, including completed mileston
 
 Epholang is an experimental programming language. Features, priorities, and release plans may change as the language evolves.
 
-The current release is 0.3.0 Beta. See [After Beta](#after-beta) for open work.
+The current release is 0.3.1. See [After Beta](#after-beta) for open work.
 
 ## Version 0.1.0 — Released
 
@@ -72,6 +72,10 @@ Beta changed how programs express block structure, return values and type altern
 | Types and text | Unions, lists with union element types, one-based string indexing, declared and current type inspection, and conversion of a string into a list of scalar values | [Lists and Unicode text](https://github.com/ItsMeQuote/epholang/wiki/Collections-and-Text) |
 | Standard library | ASCII case predicates and inclusive ascending or descending alphabet ranges | [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) |
 | Editor and distribution | EphoFMT in the CLI and VS Code, a VSIX and checksums, plus x86-64 and ARM64 CLI archives for Windows, macOS and Linux (glibc and musl) | [Release assets](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.0) · [RC run](https://github.com/ItsMeQuote/epholang/actions/runs/45407953026) |
+
+## Version 0.3.1 — completed
+
+Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.
 
 ## After Beta
 

@@ -126,3 +126,87 @@ fn discard_evaluates_once_preserves_order_and_propagates_runtime_errors() {
     assert!(result.stdout.is_empty());
     assert!(String::from_utf8_lossy(&result.stderr).contains("_ = expression"));
 }
+
+fn cli(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_epholang"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn global_help_and_version_use_stdout() {
+    let help = cli(&["--help"]);
+    let default = cli(&[]);
+    for result in [&help, &default] {
+        assert_eq!(result.status.code(), Some(0));
+        assert!(result.stderr.is_empty());
+    }
+    assert_eq!(default.stdout, help.stdout);
+    let text = String::from_utf8(help.stdout).unwrap();
+    for command in [
+        "run",
+        "check",
+        "tokens",
+        "parse",
+        "format",
+        "format --check",
+    ] {
+        assert!(text.contains(&format!("  {command} <file.epho>")));
+    }
+    assert!(text.contains("--help") && text.contains("--version"));
+    let version = cli(&["--version"]);
+    assert_eq!(version.status.code(), Some(0));
+    assert!(version.stderr.is_empty());
+    assert_eq!(
+        version.stdout,
+        concat!("Epholang v", env!("CARGO_PKG_VERSION"), "\n").as_bytes()
+    );
+}
+
+#[test]
+fn invalid_invocations_fail_before_opening_a_file() {
+    for args in [
+        &["hello"][..],
+        &["something", "missing.epho"],
+        &["invalid-command", "a", "b"],
+    ] {
+        let result = cli(args);
+        assert_eq!(result.status.code(), Some(1));
+        assert!(result.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8(result.stderr).unwrap(),
+            format!(
+                "Unknown command '{}'.\nRun 'epholang --help' to see available commands.\n",
+                args[0]
+            )
+        );
+    }
+    for cmd in [
+        "run",
+        "check",
+        "tokens",
+        "parse",
+        "format",
+        "--help",
+        "--version",
+    ] {
+        let mut cases = vec![vec![cmd, "a", "b"]];
+        if !cmd.starts_with("--") {
+            cases.push(vec![cmd]);
+        }
+        if cmd == "format" {
+            cases.push(vec![cmd, "--check"]);
+        }
+        for args in cases {
+            let result = cli(&args);
+            assert_eq!(result.status.code(), Some(1));
+            assert!(result.stdout.is_empty());
+            assert!(
+                String::from_utf8(result.stderr)
+                    .unwrap()
+                    .starts_with(&format!("Usage: epholang {cmd}"))
+            );
+        }
+    }
+}

@@ -23,7 +23,7 @@ body:
     attributes:
       label: Epholang version
       description: "Provide the exact version. Do not write 'latest'. Issues without an exact version may be closed."
-      placeholder: "0.2.0"
+      placeholder: "0.3.1"
     validations:
       required: true
 

@@ -3,28 +3,29 @@ import { ru } from "../data/site.ru";
 import { buildCode } from "../data/programs";
 import Code from "./Code.astro";
 import { Download } from "@lucide/astro";
-import { repo, url, t, type Lang } from "../data/site";
+import { currentVersion, repo, url, t, type Lang } from "../data/site";
 import release from "../data/release.json";
 const { lang } = Astro.props as { lang: Lang };
+const current = release.tag === currentVersion;
 const tr = (ru: string, en: string) => t(lang, ru, en);
 ---
 
 <article class="content">
   <div class="notice">
     <p>
-      {tr(ru.currentPublishedRelease, "Current published release")}:{" "}
-      <strong>{release.name}</strong> ·{" "}
-      <time datetime={release.publishedAt}>
+      {tr(ru.currentRelease, "Current release")}:{" "}
+      <strong>Epholang {currentVersion}</strong>{" "}
+      {current && release.publishedAt && <time datetime={release.publishedAt}>
         {new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "en-GB", {
           dateStyle: "long",
           timeZone: "UTC",
         }).format(new Date(release.publishedAt))}
-      </time>
-      . {tr(ru.prerelease, "Prerelease.")}
+      </time>}
+      {current && release.prerelease && tr(ru.prerelease, "Prerelease.")}
     </p>
   </div>
   <div class="download-grid">
-    {release.assets.map((asset) => (
+    {current && release.assets.filter((asset) => asset.kind !== "checksums").map((asset) => (
       <section class="download-card">
         <span class="eyebrow">{asset.platform}</span>
         <h2>
@@ -50,8 +51,9 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
       </section>
     ))}
   </div>
+  {current && release.assets.filter((asset) => asset.kind === "checksums").map((asset) => <a href={asset.url}>{asset.name}</a>)}
   <p style="margin-top:24px">
-    <a href={release.url}>{tr(ru.thisRelease, "This release")}</a> ·{" "}
+    {current && <a href={release.url}>{tr(ru.thisRelease, "This release")}</a>}{" "}
     <a href={repo + "/releases"}>{tr(ru.allReleases, "All releases")}</a>
   </p>
   <h2>
@@ -73,6 +75,7 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
       "Executable: target/release/epholang (Windows: target\\release\\epholang.exe). The build targets your current platform.",
     )}
   </p>
+  {current && <>
   <h2>{tr(ru.installTheVsCodeExtension, "Install the VS Code extension")}</h2>
   <p>
     {tr(
@@ -89,6 +92,7 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
     syntax={false}
     name="Terminal"
   />
+  </>}
   <p>
     <a
       href={
@@ -105,7 +109,7 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
     </a>
   </p>
   <p class="small-note">
-    {tr(ru.linksReviewed, "Links reviewed")}: {release.checkedAt}.{" "}
+    {current && tr(ru.linksReviewed, "Links reviewed") + ": " + release.checkedAt + "."}{" "}
     {tr(
       ru.noSystemRequirementsBeyondThoseDocumentedByThe,
       "No system requirements beyond those documented by the project are claimed.",
