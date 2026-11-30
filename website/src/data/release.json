@@ -1,82 +1,102 @@
 {
-  "tag": "0.3.0",
-  "name": "Epholang 0.3.0 \"Beta\" (β)",
+  "tag": "0.3.1",
+  "name": "Epholang 0.3.1",
+  "draft": true,
   "prerelease": true,
-  "publishedAt": "2026-11-24T14:19:03Z",
-  "checkedAt": "2026-11-24",
-  "url": "https://github.com/ItsMeQuote/epholang/releases/tag/0.3.0",
+  "createdAt": "2026-11-30T12:49:21Z",
+  "publishedAt": null,
+  "checkedAt": "2026-11-30",
+  "url": "https://github.com/ItsMeQuote/epholang/releases/tag/untagged-f9378bcbb24ba6091627",
   "assets": [
     {
-      "name": "epholang-0.3.0-aarch64-apple-darwin.tar.gz",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-aarch64-apple-darwin.tar.gz",
+      "id": 812666651,
+      "name": "epholang-0.3.1-aarch64-apple-darwin.tar.gz",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-aarch64-apple-darwin.tar.gz",
+      "kind": "interpreter",
       "platform": "macOS ARM64",
-      "kind": "interpreter",
-      "size": 387420,
-      "digest": "sha256:099d8ffcb3b95f3889e757c2d2791ba8ebca84ab65c65c7aa08affddb44de499"
+      "size": 388068,
+      "digest": "sha256:705f67db44b1ea27b50a7b97f2143581689d6192b2edeb7e15c57c3dd7e3bad7"
     },
     {
-      "name": "epholang-0.3.0-aarch64-pc-windows-msvc.zip",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-aarch64-pc-windows-msvc.zip",
+      "id": 812666644,
+      "name": "epholang-0.3.1-aarch64-pc-windows-msvc.zip",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-aarch64-pc-windows-msvc.zip",
+      "kind": "interpreter",
       "platform": "Windows ARM64",
-      "kind": "interpreter",
-      "size": 276127,
-      "digest": "sha256:1f65925b97d91d146b21ac4d944c875b7ba47ebfcb23c414169ff0d2ff51f05b"
+      "size": 276597,
+      "digest": "sha256:17814d1239c301fa62c451967577bed0dd9ac17e442d7e87c5196d6e818b0b63"
     },
     {
-      "name": "epholang-0.3.0-aarch64-unknown-linux-gnu.tar.gz",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-aarch64-unknown-linux-gnu.tar.gz",
+      "id": 812666656,
+      "name": "epholang-0.3.1-aarch64-unknown-linux-gnu.tar.gz",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-aarch64-unknown-linux-gnu.tar.gz",
+      "kind": "interpreter",
       "platform": "Linux (glibc) ARM64",
-      "kind": "interpreter",
-      "size": 412979,
-      "digest": "sha256:baf654726992c2f65d3f41379eeee9afa306dacec2d17624b4f190de317d535e"
+      "size": 413482,
+      "digest": "sha256:25593b5b39c850dc4861d889b64fe5d7cd11ea4175221ba152dddab3413c8d80"
     },
     {
-      "name": "epholang-0.3.0-aarch64-unknown-linux-musl.tar.gz",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-aarch64-unknown-linux-musl.tar.gz",
+      "id": 812666650,
+      "name": "epholang-0.3.1-aarch64-unknown-linux-musl.tar.gz",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-aarch64-unknown-linux-musl.tar.gz",
+      "kind": "interpreter",
       "platform": "Linux (musl) ARM64",
-      "kind": "interpreter",
-      "size": 467795,
-      "digest": "sha256:1a36ab50e3d7f4a208e8da44019ce7a109ce7d9b5d394758e8d5cd0b7a270008"
+      "size": 468425,
+      "digest": "sha256:0ee4e76b5a98ec2a9926da3b089041d2115beebfe57feab0b8715829ea91b09b"
     },
     {
-      "name": "epholang-0.3.0-x86_64-apple-darwin.tar.gz",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-x86_64-apple-darwin.tar.gz",
+      "id": 812666669,
+      "name": "epholang-0.3.1-x86_64-apple-darwin.tar.gz",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-x86_64-apple-darwin.tar.gz",
+      "kind": "interpreter",
       "platform": "macOS x86-64",
-      "kind": "interpreter",
-      "size": 408368,
-      "digest": "sha256:508acfb68271c6b75e3ff6d9ae0e5bc34b5ba927ffa6bde712ef069c1eb191a6"
+      "size": 409671,
+      "digest": "sha256:344b1433ad1bf9360905ada44af3dba643e13f92ff16278ebfdd82be16524d45"
     },
     {
-      "name": "epholang-0.3.0-x86_64-pc-windows-msvc.zip",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-x86_64-pc-windows-msvc.zip",
+      "id": 812666672,
+      "name": "epholang-0.3.1-x86_64-pc-windows-msvc.zip",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-x86_64-pc-windows-msvc.zip",
+      "kind": "interpreter",
       "platform": "Windows x86-64",
-      "kind": "interpreter",
-      "size": 295715,
-      "digest": "sha256:25e171db68cf417d1577e574468d50b1b5b5316ebd8db3d492cc924475d35ad9"
+      "size": 296253,
+      "digest": "sha256:a730b859c395d6105eb9c486c8e3b0f7820f1f1b487dd00ca8917bbf012de6f6"
     },
     {
-      "name": "epholang-0.3.0-x86_64-unknown-linux-gnu.tar.gz",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-x86_64-unknown-linux-gnu.tar.gz",
+      "id": 812666676,
+      "name": "epholang-0.3.1-x86_64-unknown-linux-gnu.tar.gz",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-x86_64-unknown-linux-gnu.tar.gz",
+      "kind": "interpreter",
       "platform": "Linux (glibc) x86-64",
-      "kind": "interpreter",
-      "size": 432843,
-      "digest": "sha256:d3677d3840130edd570acc461835b1a8dad095ddb104ab86a102a4608ca30618"
+      "size": 433265,
+      "digest": "sha256:ce70a4b8fff1abefba75921d6ee616ebd836efae580c607d2706c9b92ab4ff9a"
     },
     {
-      "name": "epholang-0.3.0-x86_64-unknown-linux-musl.tar.gz",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-0.3.0-x86_64-unknown-linux-musl.tar.gz",
+      "id": 812666675,
+      "name": "epholang-0.3.1-x86_64-unknown-linux-musl.tar.gz",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-0.3.1-x86_64-unknown-linux-musl.tar.gz",
+      "kind": "interpreter",
       "platform": "Linux (musl) x86-64",
-      "kind": "interpreter",
-      "size": 486809,
-      "digest": "sha256:03a651dead6bd1e167a32a55937497fe698eb0c740020ae2ddde05ff23c0b9c6"
+      "size": 488447,
+      "digest": "sha256:04d8acc7628e8f9cd326769a9fc3211e71a61b73e2d16782c4cb6659e443b137"
     },
     {
-      "name": "epholang-language-0.3.0.vsix",
-      "url": "https://github.com/ItsMeQuote/epholang/releases/download/0.3.0/epholang-language-0.3.0.vsix",
-      "platform": "VS Code",
+      "id": 812666681,
+      "name": "epholang-language-0.3.1.vsix",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/epholang-language-0.3.1.vsix",
       "kind": "editor",
-      "size": 11730,
-      "digest": "sha256:57e3d445b2e992d497586b1ffb87ac8c5cb6f34cf691f1e1545b8c0cfb157a42"
+      "platform": "VS Code",
+      "size": 12157,
+      "digest": "sha256:fbd317b9ffde33dc55e96b9ab1e6b931ea7cb9ac8bed9c7623ed8d6187393404"
+    },
+    {
+      "id": 812666653,
+      "name": "SHA256SUMS",
+      "url": "https://github.com/ItsMeQuote/epholang/releases/download/untagged-f9378bcbb24ba6091627/SHA256SUMS",
+      "kind": "checksums",
+      "platform": "SHA-256",
+      "size": 985,
+      "digest": "sha256:d0f7b0a8927d6c8d36fc50405bf74d10d937ca6ff33c52255803737c384840b5"
     }
   ]
 }
