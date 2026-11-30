@@ -5,7 +5,7 @@ const { values: { tag, check, "allow-draft": allowDraft } } = parseArgs({
   options: { tag: { type: "string" }, check: { type: "boolean" }, "allow-draft": { type: "boolean" } },
 });
 if (!tag || !/^\d+\.\d+\.\d+$/.test(tag))
-  throw Error("Usage: npm run release:update -- --tag 0.3.1 [--check] [--allow-draft]");
+  throw Error("Usage: npm run release:update -- --tag 0.3.2 [--check] [--allow-draft]");
 
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 if (allowDraft && !token) throw Error("--allow-draft requires GH_TOKEN or GITHUB_TOKEN");

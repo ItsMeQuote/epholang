@@ -4,6 +4,10 @@
 
 All notable changes to Epholang are recorded here.
 
+## 0.3.2
+
+Windows x64 and ARM64 executables include product, company and file details. The file and product versions come from the Cargo package version.
+
 ## 0.3.1
 
 Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.

@@ -87,6 +87,11 @@ jobs:
       - name: Build debug interpreter
         run: cargo build --locked
 
+      - name: Check Windows executable metadata
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/scripts/check-windows-version.ps1 ./target/debug/epholang.exe
+
       - name: Smoke test - Hello World
         run: cargo run --locked -- run examples/01_hello.epho
 

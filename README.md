@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/version-0.3.1-blue" alt="Version"></a>
+  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.2"><img src="https://img.shields.io/badge/version-0.3.2-blue" alt="Version"></a>
   <img src="https://img.shields.io/badge/implemented%20in-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ItsMeQuote/epholang" alt="License"></a>
@@ -24,7 +24,7 @@
 
 ---
 
-[Beta handbook](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [Roadmap](ROADMAP.md) · [Installation](https://github.com/ItsMeQuote/epholang/wiki/Installation) · [Tutorial](https://github.com/ItsMeQuote/epholang/wiki/Hello-World) · [Language reference](https://github.com/ItsMeQuote/epholang/wiki/Syntax-Overview) · [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) · [CLI and VS Code](https://github.com/ItsMeQuote/epholang/wiki/CLI-Reference) · [Migration from 0.2 to 0.3](MIGRATION.md) · [Download 0.3.1](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1)
+[Beta handbook](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [Roadmap](ROADMAP.md) · [Installation](https://github.com/ItsMeQuote/epholang/wiki/Installation) · [Tutorial](https://github.com/ItsMeQuote/epholang/wiki/Hello-World) · [Language reference](https://github.com/ItsMeQuote/epholang/wiki/Syntax-Overview) · [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) · [CLI and VS Code](https://github.com/ItsMeQuote/epholang/wiki/CLI-Reference) · [Migration from 0.2 to 0.3](MIGRATION.md) · [Download 0.3.2](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.2)
 
 ## Why Epholang?
 
@@ -76,15 +76,17 @@ Find seven ready-to-run programs in [`examples/`](examples/) and the extended la
 
 ### Download or build
 
-Build the interpreter from the same source checkout to run the examples in this guide. Published builds and matching extensions are available from [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1).
+Build the interpreter from the same source checkout to run the examples in this guide. Published builds and matching extensions are available from [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.2).
 
 To build from source, install a stable [Rust toolchain](https://www.rust-lang.org/tools/install):
 
 ```sh
-git clone --branch 0.3.1 https://github.com/ItsMeQuote/epholang.git
+git clone --branch 0.3.2 https://github.com/ItsMeQuote/epholang.git
 cd epholang
 cargo build --release --locked
 ```
+
+Windows builds use the Windows SDK resource compiler. For a cross-build targeting MSVC, set `WINRES_TOOLKIT_PATH` to the directory containing a host-runnable `rc.exe` if the SDK is not discovered automatically.
 
 The binary is located at `target/release/epholang` (Windows: `target\release\epholang.exe`).
 

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/версия-0.3.1-blue" alt="Версия"></a>
+  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.2"><img src="https://img.shields.io/badge/версия-0.3.2-blue" alt="Версия"></a>
   <img src="https://img.shields.io/badge/реализация-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Звёзды"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ItsMeQuote/epholang" alt="Лицензия"></a>
@@ -24,7 +24,7 @@
 
 ---
 
-[Руководство по β](https://github.com/ItsMeQuote/epholang/wiki/Guide.ru) · [Главы по задачам (EN)](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [План развития](ROADMAP.ru.md) · [Переход с 0.2 на 0.3](MIGRATION.ru.md) · [Установить 0.3.1](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1)
+[Руководство по β](https://github.com/ItsMeQuote/epholang/wiki/Guide.ru) · [Главы по задачам (EN)](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [План развития](ROADMAP.ru.md) · [Переход с 0.2 на 0.3](MIGRATION.ru.md) · [Установить 0.3.2](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.2)
 
 ## Почему Epholang?
 
@@ -74,13 +74,15 @@ Output("Сумма = #{math:Sum(numbers)}\n")
 
 ### Скачать или собрать
 
-Соберите интерпретатор из той же копии исходников, чтобы запустить примеры из этого руководства. Опубликованные сборки и соответствующие расширения доступны в [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1). Для сборки потребуется стабильный [Rust](https://www.rust-lang.org/tools/install).
+Соберите интерпретатор из той же копии исходников, чтобы запустить примеры из этого руководства. Опубликованные сборки и соответствующие расширения доступны в [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.2). Для сборки потребуется стабильный [Rust](https://www.rust-lang.org/tools/install).
 
 ```sh
-git clone --branch 0.3.1 https://github.com/ItsMeQuote/epholang.git
+git clone --branch 0.3.2 https://github.com/ItsMeQuote/epholang.git
 cd epholang
 cargo build --release --locked
 ```
+
+Для сборки под Windows нужен компилятор ресурсов Windows SDK. При кросс-компиляции под MSVC задайте `WINRES_TOOLKIT_PATH` с путём к каталогу, где находится запускаемый на хосте `rc.exe`, если SDK не обнаружен автоматически.
 
 Исполняемый файл будет находиться в `target/release/epholang` (Windows: `target\release\epholang.exe`). Для сборки конкретной версии используйте соответствующий тег с исходниками.
 

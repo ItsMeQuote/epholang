@@ -1,7 +1,7 @@
 import { ru } from "./site.ru";
 export type Lang = "ru" | "en";
 export const repo = "https://github.com/ItsMeQuote/epholang";
-export const currentVersion = "0.3.1";
+export const currentVersion = "0.3.2";
 export const base = "/epholang/";
 export const slugs = [
   "",

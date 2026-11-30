@@ -6,7 +6,7 @@ This document outlines the development of Epholang, including completed mileston
 
 Epholang is an experimental programming language. Features, priorities, and release plans may change as the language evolves.
 
-The current release is 0.3.1. See [After Beta](#after-beta) for open work.
+The current release is 0.3.2. See [After Beta](#after-beta) for open work.
 
 ## Version 0.1.0 — Released
 
@@ -76,6 +76,10 @@ Beta changed how programs express block structure, return values and type altern
 ## Version 0.3.1 — completed
 
 Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.
+
+## Version 0.3.2
+
+Windows x64 and ARM64 executables include product, company and file details. The file and product versions come from the Cargo package version.
 
 ## After Beta
 

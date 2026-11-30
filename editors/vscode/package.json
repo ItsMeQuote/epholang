@@ -3,7 +3,7 @@
   "displayName": "Epholang",
   "icon": "icon.png",
   "description": "Syntax highlighting, snippets, and EphoFMT formatting for Epholang.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "itsmequote",
   "license": "MIT",
   "engines": {
