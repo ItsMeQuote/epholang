@@ -32,11 +32,11 @@
 
 Epholang is designed around a few deliberate choices:
 
-- **One way to do a thing.** Avoid needless overlap between features.
-- **Explicit over short.** Changes to data and types should be visible in code.
-- **Strict, not forgiving.** Type mismatches, unused names, and missing returns are errors, not warnings.
-- **Tradition is not an argument.** Lists are indexed from **1**. Negative numbers are written as `(-1)`.
-- **No classical OOP.** There are no classes, inheritance, or methods.
+- **Minimal number of ways to express the same idea.** We strive to avoid overlapping language features and unnecessary duplication of functionality.
+- **Minimalism is not brevity.** We don't want programmers to write less code. We want them to deal with fewer complex rules and interactions.
+- **Strictness over leniency.** Type mismatches, unused names, and missing returns are errors, not warnings.
+- **Tradition is not sufficient justification.**  We are open to adopting solutions from other languages ​​if they suit Epholang; however, being unconventional is not, in itself, a merit.
+- **Procedural approach to programming.** We believe that a procedural approach is the simplest for most tasks and—from a philosophical standpoint—is the best fit for this language. We plan to continue developing this approach in future updates.
 
 Epholang is a **tree-walking interpreter** with a static checking pass before execution. It is an experimental language: incompatible changes are possible.
 
