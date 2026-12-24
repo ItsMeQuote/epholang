@@ -184,11 +184,11 @@ Output("Random: #{math:RandomInterval(1, 6)}\n")
 Output("Convertible: #{types:IsConvertible("42", int)}\n")
 ```
 
-| Module    | Functions                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Module    | Functions                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `strings` | `Trim`, `Replace`, `Split`, `StartsWith`, `EndsWith`, `ToLowerCase`, `ToUpperCase`, `Capitalize`, `Repeat`, `AlphabetRange`, `IsAsciiUppercase`, `IsAsciiLowercase` |
-| `math`    | `AbsoluteValue`, `SquareRoot`, `Floor`, `Ceil`, `Round`, `Minimum`, `Maximum`, `Clamp`, `Sum`, `Average`, `RandomInterval` |
-| `types`   | `Convert`, `IsConvertible`, `DeclaredTypeOf`, `CurrentTypeOf`                                                              |
+| `math`    | `AbsoluteValue`, `SquareRoot`, `Floor`, `Ceil`, `Round`, `Minimum`, `Maximum`, `Clamp`, `Sum`, `Average`, `RandomInterval`                                          |
+| `types`   | `Convert`, `IsConvertible`, `DeclaredTypeOf`, `CurrentTypeOf`                                                                                                       |
 
 `math:RandomInterval(minimum, maximum)` returns an `int` with **both bounds included**. It is not intended for cryptographic use.
 
@@ -222,15 +222,32 @@ For 0.2 source, migrate block indentation and function signatures first. Then re
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete list of changes. Detailed language documentation is available in the [GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki).
 
-## Current limits
+## Not yet implemented
 
-The following features are not implemented:
+The following features and improvements are planned for future development. Priorities indicate their relative importance and may change as the language evolves.
 
-- Nested lists
-- User-defined modules
-- Error handling as values
-- Custom types
-- Native compilation
+| Priority | Task/feature |
+|---|---|
+| High | Complete the procedural programming model |
+| High | User-defined data types |
+| Medium | Improve error diagnostics and debugging capabilities |
+| Medium | User-defined modules |
+| Low | Error handling as values |
+| Low | Nested collections |
+| Low | Native compilation |
+
+## Deliberately excluded features
+
+The following features are intentionally excluded from the language's design.
+
+| Feature | Reason |
+|---|---|
+| Classes and method-based OOP | Conflicts with the language's procedural design |
+| Inheritance | Introduces unnecessary complexity into the type system and program architecture |
+| Operator overloading | Can make operator behavior less predictable |
+| Default arguments | Introduces additional rules for function and procedure calls |
+| Lambda expressions | Their necessity is not currently justified |
+| Complex functional abstractions | Outside the language's intended design scope |
 
 ## About Epholang
 
