@@ -75,10 +75,11 @@ test("one-line interpolation stops highlighting at a physical line break", async
 
 test("function results and discard have distinct scopes", async () => {
   const lines = await scopes([
-    "function F() -|:", "\t_ = 1", "function _N() -> none:",
-    "\treturn none null", "_item = _", "_ := 1", "function _() -|:",
+    "procedure F():", "\t_ = 1", "function _N() -> none:",
+    "\treturn none null", "_item = _", "_ := 1", "procedure _():",
   ].join("\n"));
-  assert(has(lines[0], "-|", "punctuation.separator.return-type"));
+  assert(has(lines[0], "procedure", "storage.type.function"));
+  assert(has(lines[0], "F", "entity.name.function.definition"));
   assert(has(lines[1], "_", "keyword.operator.discard"));
   assert(has(lines[2], "_N", "entity.name.function.definition"));
   assert(has(lines[2], "->", "punctuation.separator.return-type"));

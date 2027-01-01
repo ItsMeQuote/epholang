@@ -4,6 +4,12 @@
 
 All notable changes to Epholang are recorded here.
 
+## 0.4.0 “Gamma” (unreleased)
+
+### Breaking Change
+
+Replace `function Display(int result) -|:` with `procedure Display(int result):`. The word `procedure` is now reserved. The procedure body, calls such as `Display(42)` and function declarations with `-> T` stay the same.
+
 ## 0.3.1
 
 Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.

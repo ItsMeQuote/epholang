@@ -1,3 +1,7 @@
+# Переход на Epholang 0.4.0 «Gamma» (ещё не выпущена)
+
+Замените `function Display(int result) -|:` на `procedure Display(int result):`. Слово `procedure` теперь зарезервировано. Тело процедуры, вызов `Display(42)` и объявления функций с `-> T` не меняются.
+
 # Переход с Epholang 0.2 на 0.3 (β)
 
 В объявлениях тип ставится перед именем. Например, `value int := 7` становится `int value := 7`. Заголовок `function Square(x int) int {` заменяется на `function Square(int x) -> int:`. Уберите закрывающие фигурные скобки блоков, используйте один таб на уровень и замените `otherwise if` и `otherwise` на `else if` и `else`.

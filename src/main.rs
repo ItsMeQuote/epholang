@@ -432,7 +432,7 @@ impl<'a> Lexer<'a> {
                 ('=' | '!' | ':', Some('='))
                     | ('&', Some('&'))
                     | ('|', Some('|'))
-                    | ('-', Some('>' | '|'))
+                    | ('-', Some('>'))
             ) {
                 self.pos += 2;
             } else if "+-*/%^(){}[],;=<>!:|".contains(ch) {
@@ -1041,6 +1041,7 @@ fn check_reserved(name: &Name) -> EResult<()> {
         "return",
         "func",
         "function",
+        "procedure",
         "in",
         "import",
         "as",
@@ -1080,7 +1081,7 @@ const VALUE_REQUIRED: &str =
     "This call produces no value and cannot be used as an expression value";
 const UNUSED_VALUE: &str = "Unused expression value; use '_ = expression' to discard it";
 const NOTHING_TO_DISCARD: &str = "This call produces no value to discard";
-const NO_VALUE_RETURN: &str = "'return' is forbidden in a function declared with '-|'";
+const NO_VALUE_RETURN: &str = "'return' is forbidden in a procedure";
 
 #[derive(Debug, Clone)]
 struct FunctionDef {
@@ -1392,7 +1393,8 @@ impl Parser {
     }
 
     fn parse_function(&mut self) -> EResult<Statement> {
-        self.advance(); // function
+        let is_procedure = self.identifier_is("procedure");
+        self.advance();
         let name = self.expect_name()?;
         check_reserved(&name)?;
         self.expect_symbol("(")?;
@@ -1442,14 +1444,13 @@ impl Parser {
             }
         }
         self.expect_symbol(")")?;
-        let result = if self.symbol("-|") {
-            self.advance();
+        let result = if is_procedure {
             FunctionResult::NoValue
         } else {
             if !self.symbol("->") {
                 return Err(Diagnostic::new(
                     self.current().span,
-                    "Expected '->' or '-|' after function parameters",
+                    "Expected '->' after function parameters",
                 ));
             }
             self.advance();
@@ -1583,7 +1584,7 @@ impl Parser {
             return Ok(Statement::Import { path, alias });
         }
 
-        if self.identifier_is("function") {
+        if self.identifier_is("function") || self.identifier_is("procedure") {
             return self.parse_function();
         }
 
@@ -1630,7 +1631,7 @@ impl Parser {
             if !starts_with_type {
                 return Err(Diagnostic::new(
                     keyword.span,
-                    "Expected 'return T expression' in a value-returning function. Functions declared with '-|' forbid 'return'",
+                    "Expected 'return T expression' in a value-returning function. Procedures forbid 'return'",
                 ));
             }
 
@@ -5259,14 +5260,17 @@ mod stage1_tests {
     use super::*;
 
     #[test]
-    fn return_markers_and_discard_tokens_are_unambiguous() {
+    fn return_arrow_and_discard_tokens_are_unambiguous() {
         let tokens = lex("-| -> - | || -/* gap */| _ _item item_").unwrap();
-        for (token, symbol) in tokens.iter().zip(["-|", "->", "-", "|", "||", "-", "|"]) {
+        for (token, symbol) in tokens
+            .iter()
+            .zip(["-", "|", "->", "-", "|", "||", "-", "|"])
+        {
             assert!(token.symbol(symbol));
         }
-        assert_eq!(tokens[7].kind, TokenKind::Discard);
-        assert_eq!(tokens[8].kind, TokenKind::Identifier("_item".into()));
-        assert_eq!(tokens[9].kind, TokenKind::Identifier("item_".into()));
+        assert_eq!(tokens[8].kind, TokenKind::Discard);
+        assert_eq!(tokens[9].kind, TokenKind::Identifier("_item".into()));
+        assert_eq!(tokens[10].kind, TokenKind::Identifier("item_".into()));
     }
 
     #[test]
@@ -6535,7 +6539,7 @@ mod result_tests {
 
     #[test]
     fn no_value_is_rejected_in_every_value_context() {
-        let def = "function Display() -|:\n\tOutput(1)\n";
+        let def = "procedure Display():\n\tOutput(1)\n";
         for usage in [
             "int x := Display()\nOutput(x)",
             "int x := 1\nx = Display()",
@@ -6581,8 +6585,8 @@ mod result_tests {
             "(_)=1",
             "_[1] = 3",
             "import \"math\" as _",
-            "function _() -|:\n\tOutput(1)",
-            "function F(int _) -|:\n\tOutput(1)",
+            "procedure _():\n\tOutput(1)",
+            "procedure F(int _):\n\tOutput(1)",
             "loop _ in list<int>{1}:\n\tbreak",
             "import \"math\" as m\n_ = m:_()",
             "Output(\"#{_}\")",
@@ -6600,23 +6604,41 @@ mod result_tests {
     }
 
     #[test]
-    fn markers_and_returns_follow_the_function_contract() {
+    fn procedure_parameters_are_typed_and_the_keyword_is_reserved() {
+        let def = "procedure Add(flt x, flt y):\n\tOutput(x + y)\n";
+        assert!(check_source(&format!("{def}Add(1.0, 2.0)")).is_ok());
+        assert!(check_source(&format!("{def}Add(1, 2.0)")).is_err());
+        assert!(parse_source("int procedure := 1").is_err());
+    }
+
+    #[test]
+    fn declarations_require_the_correct_result_syntax() {
+        for header in [
+            "function F() -|",
+            "function F()",
+            "procedure F() -> none",
+            "procedure F() -|",
+        ] {
+            assert!(
+                matches!(
+                    parse_source(&format!("{header}:\n\tOutput(1)")),
+                    Err(Failure::Syntax(_))
+                ),
+                "{header}"
+            );
+        }
         for marker in ["- |", "-/* gap */|", "-| int", "-> -|"] {
             assert!(parse_source(&format!("function F() {marker}:\n\tOutput(1)")).is_err());
         }
-        for source in [
-            "-| x := 1",
-            "function F(-| x) -|:\n\tOutput(x)",
-            "_ = ls<-|>",
-        ] {
+        for source in ["-| x := 1", "procedure F(-| x):\n\tOutput(x)", "_ = ls<-|>"] {
             assert!(parse_source(source).is_err(), "{source}");
         }
         assert!(matches!(
-            parse_source("function F() -|:\n\treturn"),
+            parse_source("procedure F():\n\treturn"),
             Err(Failure::Syntax(_))
         ));
         let nested =
-            "function F() -|:\n\tloop true:\n\t\tif false:\n\t\t\treturn none null\n\t\tbreak\nF()";
+            "procedure F():\n\tloop true:\n\t\tif false:\n\t\t\treturn none null\n\t\tbreak\nF()";
         assert!(errors(nested).iter().any(|d| d.message == NO_VALUE_RETURN));
         assert!(
             errors("function F() -> int:\n\tif true:\n\t\treturn int 1\n_ = F()")
@@ -6627,7 +6649,7 @@ mod result_tests {
 
     #[test]
     fn unchecked_interpreter_distinguishes_no_value_and_null() {
-        let source = "function F() -|:\n\t_ = 1\nfunction N() -> none:\n\treturn none null";
+        let source = "procedure F():\n\t_ = 1\nfunction N() -> none:\n\treturn none null";
         let program = parse_source(source).ok().unwrap();
         let mut vm = Interpreter::new();
         vm.run(&program).unwrap();
