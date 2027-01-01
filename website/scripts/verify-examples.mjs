@@ -1,24 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-const files = [
-  "01_hello",
-  "02_functions",
-  "03_loops",
-  "04_lists",
-  "05_strings",
-  "06_math",
-  "07_types",
-  "08_datatables",
-];
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+const files = readdirSync("../examples").filter(name => name.endsWith(".epho")).sort();
 const outputs = {};
 for (const file of files) {
   const r = spawnSync(
     process.env.EPHOLANG_BIN || "../target/debug/epholang",
-    ["run", `../examples/${file}.epho`],
+    ["run", `../examples/${file}`],
     { encoding: "utf8", timeout: 10000 },
   );
   if (r.error || r.status !== 0) throw Error(`${file}: ${r.error || r.stderr}`);
-  if (file !== "06_math") outputs[file + ".epho"] = r.stdout;
+  if (file !== "06_math.epho") outputs[file] = r.stdout;
 }
 const path = "src/data/outputs.json";
 if (process.argv.includes("--write"))
@@ -31,5 +22,5 @@ else if (
     "Verified output snapshot differs; run verify-examples.mjs --write and review",
   );
 console.log(
-  "Eight programs executed successfully; seven deterministic output snapshots verified.",
+  `Verified ${files.length} examples and ${Object.keys(outputs).length} deterministic outputs.`,
 );

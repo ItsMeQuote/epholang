@@ -1,7 +1,7 @@
 import { ru } from "./site.ru";
 export type Lang = "ru" | "en";
 export const repo = "https://github.com/ItsMeQuote/epholang";
-export const currentVersion = "0.3.1";
+export const currentVersion = "0.4.0";
 export const base = "/epholang/";
 export const slugs = [
   "",
@@ -36,11 +36,11 @@ export const descriptions = {
     ru.anExperimentalProgrammingLanguageWithExplicitTypesAnd,
   ],
   en: [
-    "An experimental programming language with explicit types and strict static checking.",
+    "Epholang 0.4.0 Gamma, a procedural language with explicit types, Datatables and static checking.",
     "Install Epholang and run your first program step by step.",
     "Short Epholang guides and links to the GitHub Wiki.",
     "Eight Epholang examples covering functions, loops, lists, modules and Datatables.",
-    "Epholang: Windows, source builds and the VS Code extension.",
+    "Epholang 0.4.0 Gamma for Windows, macOS and Linux, the VS Code extension and checksums.",
     "Epholang principles, limitations, authorship and contributing.",
   ],
 };

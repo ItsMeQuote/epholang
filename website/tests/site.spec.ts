@@ -17,18 +17,11 @@ test("root language choices and content work without JavaScript", async ({
     await expect(p).toBeVisible();
   await context.close();
 });
-test("all localized pages, metadata and accessibility", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  for (const lang of ["ru", "en"])
-    for (const slug of [
-      "",
-      "getting-started/",
-      "docs/",
-      "examples/",
-      "download/",
-      "about/",
-    ]) {
+for (const lang of ["ru", "en"]) {
+  for (const slug of ["", "getting-started/", "docs/", "examples/", "download/", "about/"]) {
+    test(`metadata and accessibility for /${lang}/${slug}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(`/epholang/${lang}/${slug}`);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
@@ -39,9 +32,10 @@ test("all localized pages, metadata and accessibility", async ({ page }) => {
             .analyze()
         ).violations,
       ).toEqual([]);
-    }
-  expect(errors).toEqual([]);
-});
+      expect(errors).toEqual([]);
+    });
+  }
+}
 test("language preserves route, remembers preference and tolerates blocked storage", async ({
   page,
 }) => {

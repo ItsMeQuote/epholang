@@ -5,7 +5,7 @@
 </p>
 
 <div align="center">
-  <h1>Epholang</h1>
+  <h1>Epholang 0.4.0 “Gamma” (γ)</h1>
 </div>
 
 <p align="center">
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/version-0.3.1-blue" alt="Version"></a>
+  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.4.0"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="Version"></a>
   <img src="https://img.shields.io/badge/implemented%20in-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License"></a>
@@ -24,7 +24,7 @@
 
 ---
 
-[Beta handbook](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [Roadmap](ROADMAP.md) · [Installation](https://github.com/ItsMeQuote/epholang/wiki/Installation) · [Tutorial](https://github.com/ItsMeQuote/epholang/wiki/Hello-World) · [Language reference](https://github.com/ItsMeQuote/epholang/wiki/Syntax-Overview) · [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) · [CLI and VS Code](https://github.com/ItsMeQuote/epholang/wiki/CLI-Reference) · [Migration from 0.2 to 0.3](MIGRATION.md) · [Download 0.3.1](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1)
+[Gamma handbook](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [Roadmap](ROADMAP.md) · [Installation](https://github.com/ItsMeQuote/epholang/wiki/Installation) · [Tutorial](https://github.com/ItsMeQuote/epholang/wiki/Hello-World) · [Language reference](https://github.com/ItsMeQuote/epholang/wiki/Syntax-Overview) · [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) · [CLI and VS Code](https://github.com/ItsMeQuote/epholang/wiki/CLI-Reference) · [Migrate from Beta](MIGRATION.md) · [Download 0.4.0](https://github.com/ItsMeQuote/epholang/releases/tag/0.4.0)
 
 ## Why Epholang?
 
@@ -76,12 +76,12 @@ Find eight ready-to-run programs in [`examples/`](examples/) and the extended la
 
 ### Download or build
 
-Build the interpreter from the same source checkout to run the examples in this guide. Published builds and matching extensions are available from [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1).
+Build the interpreter from the same source checkout to run the examples in this guide. Published builds and matching extensions are available from [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.4.0).
 
 To build from source, install a stable [Rust toolchain](https://www.rust-lang.org/tools/install):
 
 ```sh
-git clone --branch 0.3.1 https://github.com/ItsMeQuote/epholang.git
+git clone --branch 0.4.0 https://github.com/ItsMeQuote/epholang.git
 cd epholang
 cargo build --release --locked
 ```
@@ -239,6 +239,10 @@ Diagnostics point to the affected file, line, column, and source span.
 
 Every user declaration needs a syntactic reference after it is declared. This includes parameters, loop variables, import aliases and names starting with `_`. A valid assignment counts as a reference, as does a reference in a branch that will never execute.
 
+## Upgrading from Beta
+
+Follow the [Gamma migration guide](MIGRATION.md) to separate calculation and I/O, pass data through parameters and group logical operators.
+
 ## Upgrading to 0.3.0 Beta
 
 For 0.2 source, migrate block indentation and function signatures first. Then review every standalone expression and every caller that expected a value from `Output`. The [migration guide](MIGRATION.md) pairs old and new syntax. The [diagnostics guide](https://github.com/ItsMeQuote/epholang/wiki/Diagnostics) explains the messages you may encounter when checking the migrated file.
@@ -255,7 +259,6 @@ The following features and improvements are planned for future development. Prio
 
 | Priority | Task/feature |
 |---|---|
-| High | Complete the procedural programming model |
 | Medium | Improve error diagnostics and debugging capabilities |
 | Medium | User-defined modules |
 | Low | Error handling as values |

@@ -1,11 +1,12 @@
-import { renameSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 const { values: { tag, check, "allow-draft": allowDraft } } = parseArgs({
   options: { tag: { type: "string" }, check: { type: "boolean" }, "allow-draft": { type: "boolean" } },
 });
 if (!tag || !/^\d+\.\d+\.\d+$/.test(tag))
-  throw Error("Usage: npm run release:update -- --tag 0.3.1 [--check] [--allow-draft]");
+  throw Error("Usage: npm run release:update -- --tag VERSION [--check] [--allow-draft]");
 
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 if (allowDraft && !token) throw Error("--allow-draft requires GH_TOKEN or GITHUB_TOKEN");
@@ -30,6 +31,7 @@ async function findRelease() {
 }
 
 const release = await findRelease();
+if (!allowDraft && release.prerelease) throw Error("Expected a stable release");
 if (release.draft && !allowDraft) throw Error("Use --allow-draft to inspect a draft");
 if (release.tag_name !== tag || !release.name || !release.html_url?.startsWith(repo + "/releases/")
     || typeof release.draft !== "boolean" || typeof release.prerelease !== "boolean"
@@ -70,7 +72,10 @@ const snapshot = {
   createdAt: release.created_at, publishedAt: release.draft ? null : release.published_at,
   checkedAt: new Date().toISOString().slice(0, 10), url: release.html_url, assets,
 };
-if (!check) {
+if (check) {
+  const saved = JSON.parse(readFileSync("src/data/release.json", "utf8"));
+  assert.deepEqual({ ...snapshot, checkedAt: saved.checkedAt }, saved, "Release metadata changed");
+} else {
   const file = "src/data/release.json";
   const temporary = `${file}.${process.pid}.tmp`;
   writeFileSync(temporary, JSON.stringify(snapshot, null, 2) + "\n", { flag: "wx" });

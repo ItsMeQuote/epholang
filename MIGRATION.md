@@ -1,6 +1,28 @@
-# Migrating to Epholang 0.4.0 “Gamma” (unreleased)
+# Migrating from Beta to Epholang 0.4.0 Gamma (γ)
 
-Replace `function Display(int result) -|:` with `procedure Display(int result):`. The word `procedure` is now reserved. The procedure body, calls such as `Display(42)` and function declarations with `-> T` stay the same.
+Upgrade the CLI and VS Code extension together. Run `epholang --version` and expect `Epholang v0.4.0`.
+
+1. Rename identifiers called `procedure` or `datatable`. Both words are reserved.
+2. Replace the old header `function Display(int result) -|:` with `procedure Display(int result):`. Keep `Display(42)` as a statement. Procedures finish at the end of their body. When callers need a real `null` value, keep a function with `-> none` and `return none null`.
+3. Move `Input`, `Output`, `math:RandomInterval` and procedure calls to a procedure or the top level. Review every function in the call chain, including rarely taken branches.
+4. Pass external inputs as parameters. Replace a global read inside `Double()` with a parameter named `value` and call `Double(number)`. Lists and Datatables are copied. To keep an update, return the new value from a function and assign it in the caller.
+5. To preserve Beta evaluation of `a || b && c`, write `a || (b && c)`. Group each nested expression independently, including interpolation. EphoFMT requires valid grouping before formatting.
+
+## Working example
+
+```epholang
+function Double(int value) -> int:
+	return int value * 2
+
+procedure Display(int result):
+	if (result > 0 && result < 100) || result == 0:
+		Output("#{result}\n")
+
+int number := 10
+Display(Double(number))
+```
+
+Save as `demo.epho`. Run `epholang check demo.epho`, `epholang format demo.epho`, then `epholang run demo.epho`. Expect `20`. See [Datatables](examples/08_datatables.epho) for typed cells and copy semantics. The following section documents historical Beta syntax.
 
 # Migrating from Epholang 0.2 to 0.3 (β)
 

@@ -15,7 +15,11 @@ const wiki = [
   ["Functions", ru.functionsReference, "Functions and result handling"],
   ["Standard-Library", ru.standardLibraryReference, "Built-in functions and standard modules"],
   ["CLI-Reference", ru.cliReference, "CLI, EphoFMT and VS Code"],
-  ["Migration-to-0.3", ru.migrationReference, "Migrate from Epholang 0.2"],
+  ["Datatables", "Ячейки Datatable", "Datatables"],
+  ["Control-Flow", "Условия и циклы", "Control flow"],
+  ["Collections-and-Text", "Списки и текст", "Collections and text"],
+  ["Diagnostics", "Диагностика", "Diagnostics"],
+  ["Migration-to-0.4", ru.migrationReference, "Migrate from Beta to Gamma"],
   ["Project-Structure", ru.projectStructure, "Project structure"],
 ];
 ---
@@ -25,7 +29,7 @@ const wiki = [
     <p>
       {tr(
         ru.detailedDocumentationLivesInTheEnglishGithubWiki,
-        "The English GitHub Wiki covers Epholang 0.3.1, from installation and a first program to the language and module reference.",
+        "The English GitHub Wiki covers Epholang 0.4.0, from installation and a first program to the language and module reference.",
       )}
     </p>
   </div>
@@ -62,6 +66,17 @@ const wiki = [
       "Use each expression that produces a value, or explicitly discard it with _ = expression. The right side runs once. A lone _ is valid only on the left of this statement. Writing x = _ is an error and cannot delete a declaration.",
     )}
   </p>
+  <h2>Gamma (γ)</h2>
+  <p>{tr(
+    "Передайте внешние данные через параметры. Функции и процедуры работают с локальными копиями. В примере Shift изменяет ячейку p:x, а исходная точка сохраняет свои координаты.",
+    "Pass external data through parameters. Functions and procedures work on local copies. Shift updates the cell p:x while the original point keeps its coordinates.",
+  )}</p>
+  <Code lang={lang} code={code("08_datatables.epho")} name="08_datatables.epho" />
+  <p>{tr(
+    "При смешивании && и || укажите порядок с помощью скобок, например (a && b) || c. Это правило действует и в интерполяции.",
+    "Use parentheses when combining && and ||, as in (a && b) || c. This rule also applies inside interpolation.",
+  )}</p>
+  <a href={repo + "/blob/main/" + (lang === "ru" ? "CHANGELOG.ru.md" : "CHANGELOG.md")}>{tr(ru.changelog, "Changelog")}</a>
   <h2>{tr(ru.commandLineTools, "Command-line tools")}</h2>
   <Code
     lang={lang}

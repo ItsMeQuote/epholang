@@ -359,3 +359,86 @@ fn grouped_operands_run_left_to_right_and_skip_unused_input() {
     );
     assert_eq!(result.stdout, b"ABtrueCtrue");
 }
+
+#[test]
+fn every_example_is_formatted_and_idempotent() {
+    let examples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("examples");
+    let mut checked = 0;
+    for entry in fs::read_dir(examples).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "epho") {
+            continue;
+        }
+        let source = fs::read_to_string(&path).unwrap();
+        let file = Program::new(&source.replace('\n', "\r\n"));
+        for command in [["format"].as_slice(), &["format", "--check"], &["format"]] {
+            let result = file.command(command);
+            assert!(
+                result.status.success(),
+                "{path:?}: {}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            assert_eq!(file.read(), source, "{path:?}");
+        }
+        checked += 1;
+    }
+    assert!(checked > 0);
+}
+
+#[test]
+fn gamma_diagnostics_precede_execution() {
+    for (source, diagnostic) in [
+        ("function Log() -|:\n\tOutput(1)\nLog()", "Expected '->'"),
+        (
+            "function F() -> str:\n\treturn str Input(\"?\")\n_ = F()",
+            "Pure function",
+        ),
+        (
+            "int n := 1\nprocedure P():\n\tOutput(n)\nP()",
+            "through a parameter",
+        ),
+        (
+            "datatable row:\n\tint n\n_ = row(\n\tint n = 1\n\tint n = 2\n)",
+            "Repeated cell",
+        ),
+        ("_ = false || true && false", "explicit grouping"),
+        (
+            "function F() -> none:\n\treturn none null\nF()",
+            "Unused expression value",
+        ),
+    ] {
+        let file = Program::new(&format!("Output(\"before\")\n{source}"));
+        for command in ["check", "run"] {
+            let result = file.command(&[command]);
+            assert_eq!(result.status.code(), Some(1), "{source}");
+            assert!(result.stdout.is_empty());
+            let error = String::from_utf8_lossy(&result.stderr);
+            assert!(
+                error.contains(diagnostic) && error.contains("example.epho:"),
+                "{error}"
+            );
+        }
+    }
+}
+
+#[test]
+fn formatting_a_datatable_copy_preserves_output_at_integer_boundaries() {
+    let program = Program::new(concat!(
+        "datatable row :\n\tls<int> values\n",
+        "function Change(row item) -> row :\n\titem:values[1] = 0\n\treturn row item\n",
+        "row a := row(\n\tls<int> values=list<int>{9223372036854775807}\n)\n",
+        "row b := Change(a);Output(\"#{a:values[1]} #{b:values[1]}\")",
+    ));
+    for command in ["run", "format", "run"] {
+        let result = program.command(&[command]);
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        if command == "run" {
+            assert_eq!(result.stdout, b"9223372036854775807 0");
+        }
+    }
+    assert!(program.read().contains("values = list"));
+}

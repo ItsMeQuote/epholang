@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import assert from "node:assert/strict";
+const release = JSON.parse(readFileSync("src/data/release.json", "utf8"));
+const version = readFileSync("../Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)[1];
 const root = resolve("dist");
 let count = 0;
 const titles = new Set();
@@ -23,8 +25,19 @@ function walk(dir) {
       !/\p{Extended_Pictographic}/u.test(html),
       `Unexpected emoji in ${p}`,
     );
+    if (release.tag === version && p.endsWith("/download/index.html")) {
+      for (const asset of release.assets) {
+        assert(html.includes(`href="${asset.url}"`), `Missing ${asset.name} in ${p}`);
+        if (asset.kind !== "checksums") assert(html.includes(asset.digest.slice(7)), asset.name);
+      }
+    }
     for (const m of html.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)) {
       const link = m[1];
+      if (link.includes("/releases/download/") || link.includes("/releases/tag/")) {
+        assert.equal(release.tag, version);
+        assert(!release.draft && !release.prerelease);
+        assert(link === release.url || release.assets.some(asset => asset.url === link), link);
+      }
       if (/^(https?:|data:|mailto:)/.test(link)) continue;
       let target = link.startsWith("/epholang/")
         ? resolve(root, link.slice(10))

@@ -4,11 +4,13 @@
 
 All notable changes to Epholang are recorded here.
 
-## 0.4.0 “Gamma” (unreleased)
+## 0.4.0 “Gamma” (γ)
 
 Added Datatables with named typed cells, nominal typing and value semantics.
 
-### Breaking Change
+EphoFMT supports multiline Datatable construction and preserves explicit groups. The VS Code extension highlights cell access and adds a `datatable` snippet. The project license changed from MIT to GPL-3.0-or-later. See [NOTICE](NOTICE) for the earlier distribution terms.
+
+### Breaking Changes
 
 Functions and procedures can read and update only their own parameters and local variables. Pass top-level values as arguments, as in `DisplaySquare(inputValue)`. Previously declared types and subroutines and imported modules remain available under the usual rules.
 

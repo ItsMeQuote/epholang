@@ -87,3 +87,14 @@ test("function results and discard have distinct scopes", async () => {
   assert(has(lines[4], "_item", "variable.other.readwrite"));
   for (const index of [4, 5, 6]) assert(has(lines[index], "_", "invalid.illegal.discard"));
 });
+
+test("Datatable cells and module calls have distinct scopes in Gamma", async () => {
+  const lines = await scopes([
+    "datatable point:", "\tflt x", "procedure Show(point p):",
+    '\tOutput("#{p:x} #{m:Round(p:x)}")',
+  ].join("\n"));
+  assert(has(lines[0], "datatable", "storage.type"));
+  assert(has(lines[0], "point", "entity.name.type"));
+  assert(has(lines[3], "x", "variable.other.property"));
+  assert(has(lines[3], "Round", "entity.name.function"));
+});
