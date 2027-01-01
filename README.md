@@ -68,7 +68,7 @@ The language uses explicit types (`int`, `flt`, `str`, `bool`), typed functions,
 
 Function names follow **PascalCase by convention**, while variables and module aliases typically use **camelCase**. Naming style is _not_ enforced by the interpreter.
 
-Find seven ready-to-run programs in [`examples/`](examples/) and the extended language guide in the [GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki).
+Find eight ready-to-run programs in [`examples/`](examples/) and the extended language guide in the [GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki).
 
 ## Getting started
 
@@ -161,6 +161,26 @@ Here `Find()` returns the value `null` of type `none`. You can store, print, or 
 
 **Arithmetic** distinguishes `int` and `flt`. An `int / int` expression returns `flt` only when its mathematical quotient is exactly representable in binary64 (`5 / 2` works; `1 / 3` raises a runtime error). Integer overflow is an error, and mixed numeric operations require explicit conversion.
 
+### Datatables (0.4.0 Gamma)
+
+A Datatable is a named type with a fixed set of typed cells. Declare it at the top level before use. Supply the type, name and value of every cell exactly once, one cell per line indented with a tab. Initializer expressions run from top to bottom in the order written.
+
+```epholang
+datatable point:
+	flt x
+	flt y
+
+point p := point(
+	flt y = 2.0
+	flt x = 1.0
+)
+point copy := p
+copy:x = 5.0
+Output("#{p:x}, #{copy:x}\n")
+```
+
+Assignment, argument passing and function returns copy the value, including lists stored in cells. The operators `==` and `!=` compare the contents of instances of the same type. Select individual cells for output. A Datatable cannot occur inside another Datatable, a list or a union. [08_datatables.epho](examples/08_datatables.epho)
+
 ## Built-in functions
 
 | Function                     | Purpose                                  |
@@ -232,7 +252,6 @@ The following features and improvements are planned for future development. Prio
 | Priority | Task/feature |
 |---|---|
 | High | Complete the procedural programming model |
-| High | User-defined data types |
 | Medium | Improve error diagnostics and debugging capabilities |
 | Medium | User-defined modules |
 | Low | Error handling as values |

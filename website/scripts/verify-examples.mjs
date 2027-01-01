@@ -8,6 +8,7 @@ const files = [
   "05_strings",
   "06_math",
   "07_types",
+  "08_datatables",
 ];
 const outputs = {};
 for (const file of files) {
@@ -30,5 +31,5 @@ else if (
     "Verified output snapshot differs; run verify-examples.mjs --write and review",
   );
 console.log(
-  "Seven programs executed successfully; six deterministic output snapshots verified.",
+  "Eight programs executed successfully; seven deterministic output snapshots verified.",
 );

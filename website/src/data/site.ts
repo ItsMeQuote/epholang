@@ -39,7 +39,7 @@ export const descriptions = {
     "An experimental programming language with explicit types and strict static checking.",
     "Install Epholang and run your first program step by step.",
     "Short Epholang guides and links to the GitHub Wiki.",
-    "Seven real Epholang examples: functions, loops, lists and modules.",
+    "Eight Epholang examples covering functions, loops, lists, modules and Datatables.",
     "Epholang: Windows, source builds and the VS Code extension.",
     "Epholang principles, limitations, authorship and contributing.",
   ],
@@ -90,7 +90,7 @@ export const features = [
 ];
 export const limits = {
   ru: ru.theLanguageIsExperimentalNestedListsCustomTypes,
-  en: "The language is experimental. Nested lists, custom types and modules, errors as values and native compilation are unavailable. Breaking changes are possible.",
+  en: "The language is experimental. Nested lists, custom modules, errors as values and native compilation are unavailable. Breaking changes are possible.",
 };
 export const examples = [
   {
@@ -141,5 +141,12 @@ export const examples = [
     en: "Explicit conversion",
     r: ru.checkConvertibilityBeforeCallingConvert,
     e: "Check convertibility before calling Convert.",
+  },
+  {
+    file: "08_datatables.epho",
+    ru: "Ячейки Datatable",
+    en: "Datatable cells",
+    r: "Функция Shift изменяет локальную копию точки. Процедура DisplayPoint выводит координаты.",
+    e: "Shift changes a local copy of the point. DisplayPoint prints its coordinates.",
   },
 ];

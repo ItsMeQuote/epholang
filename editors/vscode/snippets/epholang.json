@@ -85,5 +85,13 @@
     "body": [
       "_ = ${1:expression}"
     ]
+  },
+  "Datatable": {
+    "prefix": "datatable",
+    "description": "Declare a Datatable with a typed cell",
+    "body": [
+      "datatable ${1:point}:",
+      "\t${2:flt} ${3:x}"
+    ]
   }
 }

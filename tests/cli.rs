@@ -244,3 +244,36 @@ fn invalid_invocations_fail_before_opening_a_file() {
         }
     }
 }
+
+#[test]
+fn datatable_initializers_run_once_in_source_order() {
+    let program = Program::new(concat!(
+        "datatable pair:\n\tstr first\n\tstr second\n",
+        "pair p := pair(\n\tstr second=Input(\"B\")\n\tstr first=Input(\"A\")\n)\n",
+        "Output(\" #{p:first} #{p:second}\")\n",
+    ));
+    for command in ["tokens", "parse", "check", "format"] {
+        let result = program.command(&[command]);
+        assert!(
+            result.status.success(),
+            "{command}: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+    assert!(program.read().contains("\tstr second = Input"));
+    assert!(program.command(&["format", "--check"]).status.success());
+    let input = program.directory.join("input.txt");
+    fs::write(&input, "one\ntwo\n").unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_epholang"))
+        .arg("run")
+        .arg(&program.path)
+        .stdin(fs::File::open(input).unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(result.stdout, b"BA two one");
+}
