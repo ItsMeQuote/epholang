@@ -122,7 +122,7 @@ fn unsupported_uses_are_rejected_before_execution() {
         ),
         (
             "function Change() -> int:\n\ta:items[1] = 2\n\treturn int 0\n_ = Change()",
-            "global variable",
+            "Pass its value through a parameter",
         ),
     ] {
         let other = format!(

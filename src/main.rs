@@ -1,6 +1,8 @@
 #[cfg(test)]
 mod datatable_tests;
 mod formatter;
+#[cfg(test)]
+mod isolation_tests;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::env;
@@ -2220,6 +2222,15 @@ impl Parser {
 // Static checking
 // ============================================================
 
+fn external_variable(span: Span, name: &str) -> Diagnostic {
+    Diagnostic::new(
+        span,
+        format!(
+            "Global variable '{name}' is unavailable inside a subroutine. Pass its value through a parameter"
+        ),
+    )
+}
+
 fn stmt_guarantees_return(stmt: &Stmt) -> bool {
     match &stmt.kind {
         Statement::Return { .. } => true,
@@ -2456,13 +2467,7 @@ impl Checker {
                     return None;
                 }
                 if index == 0 && self.current_function.is_some() {
-                    self.err(
-                        name.span,
-                        format!(
-                            "Cannot assign to global variable '{}' inside a function",
-                            name.text
-                        ),
-                    );
+                    self.errors.push(external_variable(name.span, &name.text));
                     return None;
                 }
                 return info.ty.clone().map(|ty| (index, ty));
@@ -2586,13 +2591,16 @@ impl Checker {
                 index,
                 value,
             } => {
-                let mut expected = self.cell_type(owner, cell);
-                self.assignment_target(owner);
+                let mut expected = self
+                    .assignment_target(owner)
+                    .and_then(|_| self.cell_type(owner, cell));
                 if let Some(index) = index {
                     self.check_index_expr(index);
-                    expected = expected.and_then(|ty| list_element_type(&ty));
-                    if expected.is_none() {
-                        self.err(cell.span, "Indexed assignment requires a list cell");
+                    if let Some(ty) = expected {
+                        expected = list_element_type(&ty);
+                        if expected.is_none() {
+                            self.err(cell.span, "Indexed assignment requires a list cell");
+                        }
                     }
                 }
                 if let (Some(expected), Some(actual)) = (expected, self.expr_type(value)) {
@@ -2981,8 +2989,16 @@ impl Checker {
             ExprKind::Variable(name) => {
                 let mut found = None;
 
-                for scope in self.scopes.iter_mut().rev() {
+                for (index, scope) in self.scopes.iter_mut().enumerate().rev() {
                     if let Some(info) = scope.get_mut(name) {
+                        if index == 0
+                            && self.current_function.is_some()
+                            && info.ty.is_some()
+                            && info.kind != "module"
+                        {
+                            self.errors.push(external_variable(expr.span, name));
+                            return None;
+                        }
                         if info.kind != "module" {
                             info.used = true;
                         }
@@ -3961,28 +3977,42 @@ impl Interpreter {
         self.scopes.iter().rev().find_map(|scope| scope.get(name))
     }
 
-    fn target_mut(&mut self, name: &Name) -> EResult<&mut Variable> {
-        let index = self
-            .scopes
+    fn variable_scope(&self, name: &str, span: Span) -> EResult<usize> {
+        let first = usize::from(!self.return_types.is_empty());
+        if let Some(index) = self.scopes[first..]
             .iter()
-            .rposition(|scope| scope.contains_key(&name.text))
-            .ok_or_else(|| {
-                Diagnostic::new(name.span, format!("Undefined variable '{}'", name.text))
-            })?;
+            .rposition(|scope| scope.contains_key(name))
+        {
+            return Ok(first + index);
+        }
+        if first > 0
+            && self.scopes[0]
+                .get(name)
+                .is_some_and(|var| var.declared_type != "module")
+        {
+            return Err(external_variable(span, name));
+        }
+        Err(Diagnostic::new(
+            span,
+            format!("Undefined variable '{name}'"),
+        ))
+    }
 
-        if index == 0 && !self.return_types.is_empty() {
+    fn read_variable(&self, name: &str, span: Span) -> EResult<&Variable> {
+        let index = self.variable_scope(name, span)?;
+        let variable = &self.scopes[index][name];
+        if variable.declared_type == "module" {
             return Err(Diagnostic::new(
-                name.span,
-                format!(
-                    "Cannot assign to global variable '{}' inside a function",
-                    name.text
-                ),
+                span,
+                format!("'{name}' is a module, not a variable"),
             ));
         }
+        Ok(variable)
+    }
 
-        self.scopes[index].get_mut(&name.text).ok_or_else(|| {
-            Diagnostic::new(name.span, format!("Undefined variable '{}'", name.text))
-        })
+    fn target_mut(&mut self, name: &Name) -> EResult<&mut Variable> {
+        let index = self.variable_scope(&name.text, name.span)?;
+        Ok(self.scopes[index].get_mut(&name.text).unwrap())
     }
 
     fn run(&mut self, program: &[Stmt]) -> EResult<()> {
@@ -4330,7 +4360,7 @@ impl Interpreter {
                 Ok(Value::Datatable(name.text.clone(), cells))
             }
             ExprKind::Cell(owner, cell) => {
-                let Some(Variable { value: Value::Datatable(_, cells), .. }) = self.lookup(&owner.text) else {
+                let Value::Datatable(_, cells) = &self.read_variable(&owner.text, owner.span)?.value else {
                     return Err(Diagnostic::new(owner.span, "Expected Datatable"));
                 };
                 cells.get(&cell.text).cloned().ok_or_else(|| Diagnostic::new(cell.span, "Unknown cell"))
@@ -4378,19 +4408,7 @@ impl Interpreter {
                 Ok(Value::List(inner.clone(), values))
             }
 
-            ExprKind::Variable(name) => match self.lookup(name) {
-                Some(variable) if variable.declared_type == "module" => Err(Diagnostic::new(
-                    expr.span,
-                    format!("'{}' is a module, not a variable", name),
-                )),
-
-                Some(variable) => Ok(variable.value.clone()),
-
-                None => Err(Diagnostic::new(
-                    expr.span,
-                    format!("Undefined variable '{}'", name),
-                )),
-            },
+            ExprKind::Variable(name) => Ok(self.read_variable(name, expr.span)?.value.clone()),
 
             ExprKind::Index(array, index) => {
                 let array_value = self.evaluate(array)?;
@@ -5052,12 +5070,7 @@ impl Interpreter {
                     ));
                 }
             };
-            let variable = self.lookup(variable_name).ok_or_else(|| {
-                Diagnostic::new(
-                    args[0].span,
-                    format!("Undefined variable '{}'", variable_name),
-                )
-            })?;
+            let variable = self.read_variable(variable_name, args[0].span)?;
             return Ok(Value::Type(variable.declared_type.clone()));
         }
 
@@ -6709,18 +6722,18 @@ mod indentation_syntax_tests {
     fn allows_else_after_trivia_and_closes_nested_blocks_at_the_right_level() {
         let source = concat!(
             "bool ready := true\n",
-            "function Choose(int value) -> str:\n",
+            "function Choose(int value, bool enabled) -> str:\n",
             "\tif value == 0:\n",
             "\t\treturn str \"zero\"\n",
             "\n\t/* branches */\n",
             "\telse if value == 1:\n",
-            "\t\tif ready:\n",
+            "\t\tif enabled:\n",
             "\t\t\treturn str \"ready\"\n",
             "\t\telse:\n",
             "\t\t\treturn str \"waiting\"\n",
             "\n\telse:\n",
             "\t\treturn str \"other\"\n",
-            "Output(Choose(1))",
+            "Output(Choose(1, ready))",
         );
         assert!(check_source(source).is_ok());
     }
@@ -6950,7 +6963,7 @@ mod result_tests {
             assert!(
                 errors(&source)
                     .iter()
-                    .any(|d| d.message.contains("Cannot assign to global"))
+                    .any(|d| d.message.contains("Pass its value through a parameter"))
             );
         }
     }

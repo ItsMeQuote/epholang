@@ -6,4 +6,5 @@ procedure DisplaySquare(int value):
 	int square := Square(value)
 	Output("Square of #{value}: #{square}\n")
 
-DisplaySquare(7)
+int inputValue := 7
+DisplaySquare(inputValue)
