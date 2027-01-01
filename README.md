@@ -134,6 +134,8 @@ Epholang files use tabs and format on save by default. The VS Code **Format Docu
 
 **Functions and procedures** are declared at the top level before use. Each parameter has an explicit type. Default arguments and recursion are forbidden. In a function declared with `-> T`, every path must return a value with a typed `return T expression`. Starting with 0.4.0 Gamma, declare a procedure with `procedure` and omit the result type. A procedure finishes at the end of its body and forbids every form of `return`.
 
+Functions may call other functions and update local variables. Calling a procedure, performing I/O or drawing a random number with `math:RandomInterval` inside a function is a static error. Move these operations to a procedure or the top level and pass the resulting values to the function as arguments.
+
 ```epholang
 procedure Display(str message):
 	Output(message)
