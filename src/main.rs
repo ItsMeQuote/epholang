@@ -3050,6 +3050,7 @@ impl Checker {
 
         match name {
             "RandomInterval" => {
+                self.check_effect("math:RandomInterval", span);
                 for (arg, ty) in args.iter().zip(&types) {
                     if let Some(ty) = ty {
                         if ty != "int" {
@@ -3199,12 +3200,24 @@ impl Checker {
         }
     }
 
+    fn check_effect(&mut self, operation: &str, span: Span) {
+        if let Some((caller, FunctionResult::Value(_))) = &self.current_function {
+            self.err(
+                span,
+                format!("Pure function '{caller}' cannot call {operation}"),
+            );
+        }
+    }
+
     fn call_type(
         &mut self,
         name: &str,
         args: &[Expr],
         span: Span,
     ) -> Option<FunctionResult<String>> {
+        if matches!(name, "Input" | "Output") {
+            self.check_effect(name, span);
+        }
         match name {
             "Output" => {
                 if self.expect_count(name, args, 1, span) {
@@ -3364,6 +3377,9 @@ impl Checker {
                 info.used = true;
                 let params = info.params.clone();
                 let result = info.result.clone();
+                if matches!(result, FunctionResult::NoValue) {
+                    self.check_effect(&format!("procedure '{name}'"), span);
+                }
 
                 if args.len() != params.len() {
                     self.err(
@@ -6396,7 +6412,7 @@ mod indentation_syntax_tests {
             "int _variable := 1\n",
             "function _B() -> int:\n\treturn int 2\n",
             "function _A(int _parameter) -> int:\n",
-            "\tif false:\n\t\tOutput(_B())\n",
+            "\tif false:\n\t\t_ = _B()\n",
             "\tloop _item in list<int>{1}:\n\t\tbreak\n",
             "\treturn int 1\n",
         );
@@ -6502,6 +6518,52 @@ mod result_tests {
     }
 
     #[test]
+    fn pure_functions_reject_effects_even_in_nested_calls() {
+        for (setup, effect, forbidden) in [
+            ("", "Output(1)", "Output"),
+            ("", "_ = Input(\"\")", "Input"),
+            (
+                "import \"math\" as m\n",
+                "_ = m:RandomInterval(1, 2)",
+                "math:RandomInterval",
+            ),
+            (
+                "procedure Log():\n\tOutput(1)\n",
+                "Log()",
+                "procedure 'Log'",
+            ),
+        ] {
+            let source = format!(
+                "{setup}function Leaf() -> int:\n\tif false:\n\t\t{effect}\n\treturn int 1\nfunction Caller() -> int:\n\treturn int Leaf()\n_ = Caller()"
+            );
+            assert!(
+                errors(&source)
+                    .iter()
+                    .any(|d| d.message == format!("Pure function 'Leaf' cannot call {forbidden}"))
+            );
+        }
+    }
+
+    #[test]
+    fn functions_modify_only_local_values() {
+        let source = "function Update(ls<int> xs) -> int:\n\txs[1] = 2\n\tint n := xs[1]\n\tn = n + 1\n\treturn int n\nls<int> xs := list<int>{1}\n_ = Update(xs) + xs[1]";
+        assert_eq!(evaluate_checked(source).unwrap(), Value::Int(4));
+        for (decl, write) in [
+            ("int x := 1", "x = 2"),
+            ("ls<int> x := list<int>{1}", "x[1] = 2"),
+        ] {
+            let source = format!(
+                "{decl}\nfunction F() -> int:\n\t{write}\n\treturn int 0\nOutput(x)\n_ = F()"
+            );
+            assert!(
+                errors(&source)
+                    .iter()
+                    .any(|d| d.message.contains("Cannot assign to global"))
+            );
+        }
+    }
+
+    #[test]
     fn typed_functions_preserve_their_returned_values() {
         for (ty, literal, expected) in [
             ("int", "42", Value::Int(42)),
@@ -6555,7 +6617,6 @@ mod result_tests {
             "Output(\"#{Display()}\")",
             "Output(\"#{\"#{Display()}\"}\")",
             "_ = false && Display()",
-            "function F() -> none:\n\treturn none Display()\n_ = F()",
         ] {
             let diagnostics = errors(&format!("{def}{usage}"));
             assert!(
@@ -6564,6 +6625,12 @@ mod result_tests {
             );
             assert!(!diagnostics.iter().any(|d| d.message == UNUSED_VALUE));
         }
+        let returned = format!("{def}function F() -> none:\n\treturn none Display()\n_ = F()");
+        assert!(
+            errors(&returned)
+                .iter()
+                .any(|d| d.message == "Pure function 'F' cannot call procedure 'Display'")
+        );
         for source in ["_ = Output(1)".to_string(), format!("{def}_ = Display()")] {
             assert_eq!(errors(&source)[0].message, NOTHING_TO_DISCARD);
         }

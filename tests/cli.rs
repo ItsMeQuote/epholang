@@ -85,15 +85,12 @@ fn invalid_syntax_gets_a_position_and_leaves_the_file_untouched() {
 }
 
 #[test]
-fn discard_evaluates_once_preserves_order_and_propagates_runtime_errors() {
+fn discard_preserves_short_circuiting_and_propagates_runtime_errors() {
     let program = Program::new(concat!(
         "procedure Display(str text):\n\tOutput(text)\n",
-        "function Count() -> int:\n\tDisplay(\"C\")\n\treturn int 7\n",
-        "function Find() -> none:\n\tDisplay(\"F\")\n\treturn none null\n",
-        "function Once() -> bool:\n\tDisplay(\"?\")\n\treturn bool true\n",
-        "_ = Count() + Count()\n_ = false && Once()\n",
-        "int x := Count()\nx = Count() + x\nOutput(x)\n",
-        "_ = Find()\nnone found := Find()\nOutput(found)\nDisplay(\"!\")\n",
+        "function Count() -> int:\n\treturn int 7\n",
+        "procedure Show():\n\t_ = Count() + Count()\n\tDisplay(\"done\")\n",
+        "Show()\n_ = false && (1 / 0 == 0.0)\nOutput(Count() + Count())",
     ));
     for command in ["tokens", "parse", "check"] {
         assert!(program.command(&[command]).status.success(), "{command}");
@@ -104,10 +101,10 @@ fn discard_evaluates_once_preserves_order_and_propagates_runtime_errors() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    assert_eq!(result.stdout, b"CCCC14FFnull!");
+    assert_eq!(result.stdout, b"done14");
 
     let program = Program::new(
-        "function F() -> int:\n\tOutput(\"before\")\n\treturn int 1\n_ = F() / 0\nOutput(\"after\")",
+        "function F() -> int:\n\treturn int 1\nOutput(\"before\")\n_ = F() / 0\nOutput(\"after\")",
     );
     assert!(program.command(&["check"]).status.success());
     let result = program.command(&["run"]);
@@ -125,6 +122,43 @@ fn discard_evaluates_once_preserves_order_and_propagates_runtime_errors() {
     assert!(!result.status.success());
     assert!(result.stdout.is_empty());
     assert!(String::from_utf8_lossy(&result.stderr).contains("_ = expression"));
+}
+
+#[test]
+fn procedures_can_read_input_and_discard_values_in_order() {
+    let program = Program::new(
+        "procedure Read():\n\t_ = Input(\"A\") == Input(\"B\")\n\tOutput(Input(\"C\"))\nRead()",
+    );
+    let input = program.directory.join("input.txt");
+    fs::write(&input, "first\nsecond\nlast\n").unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_epholang"))
+        .arg("run")
+        .arg(&program.path)
+        .stdin(fs::File::open(input).unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(result.stdout, b"ABClast");
+}
+
+#[test]
+fn impure_call_chain_fails_before_output() {
+    let program = Program::new(
+        "Output(\"before\")\nprocedure Log():\n\tOutput(1)\nfunction Leaf() -> int:\n\tLog()\n\treturn int 1\nfunction Outer() -> int:\n\treturn int Leaf()\nOutput(Outer())",
+    );
+    for command in ["check", "run"] {
+        let result = program.command(&[command]);
+        assert!(!result.status.success());
+        assert!(result.stdout.is_empty());
+        assert!(
+            String::from_utf8_lossy(&result.stderr)
+                .contains("Pure function 'Leaf' cannot call procedure 'Log'")
+        );
+    }
 }
 
 fn cli(args: &[&str]) -> Output {
