@@ -1221,6 +1221,12 @@ enum Statement {
 // Parser
 // ============================================================
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LogicalOperator {
+    And,
+    Or,
+}
+
 struct Parser {
     datatables: HashSet<String>,
     // (line, opening line, extra tabs) for constructor lines in EphoFMT.
@@ -1915,6 +1921,16 @@ impl Parser {
     }
 
     fn parse_expression(&mut self, min_prec: u8) -> EResult<Expr> {
+        self.parse_infix(min_prec, &mut None)
+    }
+
+    // Precedence recursion shares one logical level. Parentheses and other
+    // delimited subexpressions start a new level through parse_expression.
+    fn parse_infix(
+        &mut self,
+        min_prec: u8,
+        logical: &mut Option<LogicalOperator>,
+    ) -> EResult<Expr> {
         let mut left = self.parse_prefix()?;
 
         loop {
@@ -1932,7 +1948,22 @@ impl Parser {
             let prec = Self::precedence(&op);
             let next_min = if op == "^" { prec } else { prec + 1 };
 
-            let right = self.parse_expression(next_min)?;
+            let current_logical = match op.as_str() {
+                "&&" => Some(LogicalOperator::And),
+                "||" => Some(LogicalOperator::Or),
+                _ => None,
+            };
+            if let Some(current) = current_logical {
+                if logical.is_some_and(|previous| previous != current) {
+                    return Err(Diagnostic::new(
+                        op_token.span,
+                        "Mixing '&&' and '||' requires explicit grouping; use parentheses around one of the operations",
+                    ));
+                }
+                *logical = Some(current);
+            }
+
+            let right = self.parse_infix(next_min, logical)?;
 
             left = Expr::new(
                 ExprKind::Binary(Box::new(left), op, Box::new(right)),
@@ -6530,12 +6561,12 @@ _ = Check()
     }
 
     #[test]
-    fn multiline_logical_operators_preserve_precedence() {
+    fn multiline_logical_operators_respect_explicit_grouping() {
         let source = r#"
 function Check() -> bool:
 	if false
-		|| true
-		&& false:
+		|| (true
+			&& false):
 		return bool true
 	else:
 		return bool false

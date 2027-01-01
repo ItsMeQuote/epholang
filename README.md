@@ -161,6 +161,8 @@ Here `Find()` returns the value `null` of type `none`. You can store, print, or 
 
 **Arithmetic** distinguishes `int` and `flt`. An `int / int` expression returns `flt` only when its mathematical quotient is exactly representable in binary64 (`5 / 2` works; `1 / 3` raises a runtime error). Integer overflow is an error, and mixed numeric operations require explicit conversion.
 
+**Logical expressions.** When mixing `&&` and `||` at the same expression level, use parentheses to group the operations. For example, `(a && b) || c` is valid, while `(a && b || c)` is a syntax error. Chains of the same operator, such as `a && b && c`, are valid. The rule also applies to multiline expressions, arguments and interpolation.
+
 ### Datatables (0.4.0 Gamma)
 
 A Datatable is a named type with a fixed set of typed cells. Declare it at the top level before use. Supply the type, name and value of every cell exactly once, one cell per line indented with a tab. Initializer expressions run from top to bottom in the order written.
