@@ -10,6 +10,8 @@ Added Datatables with named typed cells, nominal typing and value semantics.
 
 ### Breaking Change
 
+Functions and procedures can read and update only their own parameters and local variables. Pass top-level values as arguments, as in `DisplaySquare(inputValue)`. Previously declared types and subroutines and imported modules remain available under the usual rules.
+
 When mixing `&&` and `||` at the same expression level, use parentheses to group the operations. For example, `(a && b) || c` is valid, while `(a && b || c)` is a syntax error. Chains of the same operator, such as `a && b && c`, are valid. The rule also applies to multiline expressions, arguments and interpolation.
 
 The word `datatable` is reserved.
