@@ -1,6 +1,8 @@
+#[cfg(test)]
+mod datatable_tests;
 mod formatter;
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::env;
 use std::fs;
 use std::io::{self, BufRead, IsTerminal, Write};
@@ -130,6 +132,8 @@ enum TokenKind {
 
 #[derive(Debug, Clone, PartialEq)]
 struct Token {
+    // Leading source tabs, including on continuation lines inside delimiters.
+    indent: usize,
     kind: TokenKind,
     span: Span,
     bytes: Range<usize>,
@@ -213,6 +217,7 @@ impl<'a> Lexer<'a> {
                 .through(self.chars[self.pos - 1].span)
         };
         Token {
+            indent: 0,
             kind,
             span,
             bytes: self.byte_at(start)..self.byte_at(self.pos),
@@ -580,7 +585,8 @@ fn apply_layout(
     });
 
     let mut raw = raw.into_iter();
-    while let Some(token) = raw.next() {
+    let mut indent = 0;
+    while let Some(mut token) = raw.next() {
         if token.kind == TokenKind::Newline {
             if newline.is_none() {
                 newline = Some(token);
@@ -607,6 +613,7 @@ fn apply_layout(
 
             let level = *levels.last().unwrap();
             let depth = bytes.len();
+            indent = depth;
             let logical_continuation = delimiters.stack.is_empty()
                 && (token.symbol("&&") || token.symbol("||"))
                 && depth >= level
@@ -630,6 +637,7 @@ fn apply_layout(
                     tokens.extend(newline.take());
                 }
                 let layout_token = |kind| Token {
+                    indent,
                     kind,
                     span: Span::new(prefix_line, 1, depth.max(1)),
                     bytes: prefix.start..prefix.start,
@@ -663,6 +671,7 @@ fn apply_layout(
             newline = None;
         }
 
+        token.indent = indent;
         delimiters.accept(&token);
         tokens.push(token);
     }
@@ -705,6 +714,7 @@ enum Value {
     Null,
     Type(String),
     List(String, Vec<Value>),
+    Datatable(String, HashMap<String, Value>),
 }
 
 impl Value {
@@ -716,12 +726,13 @@ impl Value {
             Value::Bool(_) => "bool".into(),
             Value::Null => "none".into(),
             Value::Type(_) => "type".into(),
+            Value::Datatable(name, _) => name.clone(),
             Value::List(inner, _) => format!("ls<{}>", inner),
         }
     }
 
-    fn display(&self) -> String {
-        match self {
+    fn display(&self, span: Span) -> EResult<String> {
+        Ok(match self {
             Value::Int(n) => n.to_string(),
             Value::Flt(n) => n.to_string(),
 
@@ -730,12 +741,18 @@ impl Value {
             Value::Null => "null".into(),
             Value::Type(t) => t.clone(),
 
+            Value::Datatable(..) => {
+                return Err(Diagnostic::new(span, "Cannot display an entire Datatable"));
+            }
             Value::List(_, elements) => {
-                let elements: Vec<String> = elements.iter().map(Value::display).collect();
+                let elements: Vec<String> = elements
+                    .iter()
+                    .map(|item| item.display(span))
+                    .collect::<EResult<_>>()?;
 
                 format!("list{{{}}}", elements.join(", "))
             }
-        }
+        })
     }
 }
 
@@ -865,6 +882,10 @@ fn split_type_union(name: &str) -> Option<Vec<&str>> {
 }
 
 fn type_accepts(expected: &str, actual: &str) -> bool {
+    // Nominal types have already been resolved by the parser.
+    if expected == actual {
+        return true;
+    }
     let expected = match Type::from_name(expected) {
         Some(ty) => ty,
         None => return false,
@@ -1042,6 +1063,7 @@ fn check_reserved(name: &Name) -> EResult<()> {
         "func",
         "function",
         "procedure",
+        "datatable",
         "in",
         "import",
         "as",
@@ -1115,6 +1137,8 @@ enum ExprKind {
     Interpolate(Vec<InterpolatedPart>),
     ListLiteral(String, Vec<Expr>),
     Variable(String),
+    Construct(Name, Vec<(TypeAnn, Name, Expr)>),
+    Cell(Name, Name),
     Unary(String, Box<Expr>),
     Binary(Box<Expr>, String, Box<Expr>),
     Call(String, Vec<Expr>),
@@ -1134,6 +1158,13 @@ struct Stmt {
 
 #[derive(Debug, Clone)]
 enum Statement {
+    Datatable(Name, Vec<Parameter>),
+    AssignCell {
+        owner: Name,
+        cell: Name,
+        index: Option<Expr>,
+        value: Expr,
+    },
     Import {
         path: String,
         alias: Name,
@@ -1191,6 +1222,10 @@ enum Statement {
 // ============================================================
 
 struct Parser {
+    datatables: HashSet<String>,
+    // (line, opening line, extra tabs) for constructor lines in EphoFMT.
+    constructor_layout: Vec<(usize, usize, usize)>,
+    cell_equals: HashSet<usize>,
     tokens: Vec<Token>,
     pos: usize,
     trailing_commas: Vec<usize>,
@@ -1202,6 +1237,9 @@ impl Parser {
             tokens,
             pos: 0,
             trailing_commas: Vec::new(),
+            datatables: HashSet::new(),
+            constructor_layout: Vec::new(),
+            cell_equals: HashSet::new(),
         }
     }
 
@@ -1285,6 +1323,12 @@ impl Parser {
         }
 
         let name = members.join(" | ");
+        if members.len() > 1 && members.iter().any(|m| self.datatables.contains(m)) {
+            return Err(Diagnostic::new(
+                self.tokens[self.pos - 1].span,
+                "Datatables cannot be members of union types",
+            ));
+        }
 
         if let Some(ty) = Type::from_name(&name) {
             Ok(ty.name())
@@ -1299,7 +1343,10 @@ impl Parser {
         let inner = self.parse_type_union()?;
 
         if !valid_list_element_type(&inner) {
-            return Err(Diagnostic::new(inner_span, "Invalid list element type"));
+            return Err(Diagnostic::new(
+                inner_span,
+                format!("Invalid list element type: {inner}"),
+            ));
         }
 
         self.expect_symbol(">")?;
@@ -1329,10 +1376,17 @@ impl Parser {
                     "Unexpected indentation",
                 ));
             }
+            if in_block && self.identifier_is("datatable") {
+                return Err(Diagnostic::new(
+                    self.current().span,
+                    "Datatables must be declared at the top level",
+                ));
+            }
             let stmt = self.parse_statement()?;
             let compound = matches!(
                 stmt.kind,
-                Statement::Function(_)
+                Statement::Datatable(..)
+                    | Statement::Function(_)
                     | Statement::If { .. }
                     | Statement::While { .. }
                     | Statement::CycleIn { .. }
@@ -1356,7 +1410,7 @@ impl Parser {
         Ok(statements)
     }
 
-    fn parse_block(&mut self) -> EResult<Vec<Stmt>> {
+    fn begin_block(&mut self) -> EResult<()> {
         self.expect_symbol(":")?;
         if self.current().kind != TokenKind::Newline {
             let message = if matches!(self.current().kind, TokenKind::Eof | TokenKind::Dedent) {
@@ -1375,6 +1429,11 @@ impl Parser {
         }
         self.advance();
 
+        Ok(())
+    }
+
+    fn parse_block(&mut self) -> EResult<Vec<Stmt>> {
+        self.begin_block()?;
         let statements = self.parse_statements(true)?;
         if statements.is_empty() {
             return Err(Diagnostic::new(
@@ -1405,13 +1464,14 @@ impl Parser {
                 let parameter_type = self.parse_type()?;
                 let parameter_name = self.expect_name()?;
                 check_reserved(&parameter_name)?;
-                if !valid_type(&parameter_type.name)
+                if (!valid_type(&parameter_type.name)
+                    && !self.datatables.contains(&parameter_type.name))
                     || type_contains(&parameter_type.name, &Type::None)
                     || type_contains(&parameter_type.name, &Type::Meta)
                 {
                     return Err(Diagnostic::new(
                         parameter_type.span,
-                        "Invalid parameter type",
+                        format!("Invalid parameter type: {}", parameter_type.name),
                     ));
                 }
                 if self.symbol("=") {
@@ -1455,8 +1515,11 @@ impl Parser {
             }
             self.advance();
             let ty = self.parse_type()?;
-            if !valid_type(&ty.name) {
-                return Err(Diagnostic::new(ty.span, "Invalid return type"));
+            if !valid_type(&ty.name) && !self.datatables.contains(&ty.name) {
+                return Err(Diagnostic::new(
+                    ty.span,
+                    format!("Invalid return type: {}", ty.name),
+                ));
             }
             FunctionResult::Value(ty)
         };
@@ -1546,7 +1609,95 @@ impl Parser {
         Ok(Stmt { kind, span })
     }
 
+    fn parse_datatable(&mut self) -> EResult<Statement> {
+        self.advance();
+        let name = self.expect_name()?;
+        check_reserved(&name)?;
+        if !self.datatables.insert(name.text.clone()) {
+            return Err(Diagnostic::new(
+                name.span,
+                "Duplicate Datatable declaration",
+            ));
+        }
+        self.begin_block()?;
+        let mut cells = Vec::<Parameter>::new();
+        loop {
+            let declared_type = self.parse_type()?;
+            if !valid_type(&declared_type.name) {
+                return Err(Diagnostic::new(
+                    declared_type.span,
+                    "Unknown cell type or nested Datatable",
+                ));
+            }
+            let cell = self.expect_name()?;
+            check_reserved(&cell)?;
+            if cells.iter().any(|c| c.name.text == cell.text) {
+                return Err(Diagnostic::new(cell.span, "Duplicate Datatable cell"));
+            }
+            cells.push(Parameter {
+                name: cell,
+                declared_type,
+            });
+            if self.current().kind == TokenKind::Newline {
+                self.advance();
+            } else if self.current().kind != TokenKind::Dedent {
+                return Err(Diagnostic::new(
+                    self.current().span,
+                    "Expected newline after cell declaration",
+                ));
+            }
+            if self.current().kind == TokenKind::Dedent {
+                self.advance();
+                break;
+            }
+        }
+        Ok(Statement::Datatable(name, cells))
+    }
+
+    fn parse_constructor(&mut self, name: Name) -> EResult<ExprKind> {
+        let open = self.expect_symbol("(")?;
+        let mut cells = Vec::new();
+        let mut previous = open.span.line;
+        while !self.symbol(")") {
+            let start = self.current().span;
+            if start.line <= previous || self.current().indent != open.indent + 1 {
+                return Err(Diagnostic::new(
+                    start,
+                    "Expected a typed cell on a new line indented one tab",
+                ));
+            }
+            self.constructor_layout
+                .push((start.line, open.span.line, 1));
+            let ty = self.parse_type()?;
+            let cell = self.expect_name()?;
+            let equals = self.expect_symbol("=")?;
+            self.cell_equals.insert(equals.bytes.start);
+            if equals.span.line != start.line || self.current().span.line != start.line {
+                return Err(Diagnostic::new(
+                    equals.span,
+                    "Expected 'type cell = expression' on the initializer line",
+                ));
+            }
+            let value = self.parse_expression(0)?;
+            previous = self.tokens[self.pos - 1].span.line;
+            cells.push((ty, cell, value));
+        }
+        let close = self.expect_symbol(")")?;
+        if close.span.line <= previous || close.indent != open.indent {
+            return Err(Diagnostic::new(
+                close.span,
+                "Expected ')' on its own line at the constructor indentation",
+            ));
+        }
+        self.constructor_layout
+            .push((close.span.line, open.span.line, 0));
+        Ok(ExprKind::Construct(name, cells))
+    }
+
     fn parse_statement_kind(&mut self) -> EResult<Statement> {
+        if self.identifier_is("datatable") {
+            return self.parse_datatable();
+        }
         if self.current().kind == TokenKind::Discard {
             let marker = self.advance();
             if !self.symbol("=") {
@@ -1622,7 +1773,7 @@ impl Parser {
             let starts_with_type = matches!(
                 &self.current().kind,
                 TokenKind::Identifier(s)
-                    if matches!(
+                    if self.datatables.contains(s) || matches!(
                         s.as_str(),
                         "int" | "flt" | "str" | "bool" | "none" | "type" | "ls"
                     )
@@ -1645,12 +1796,18 @@ impl Parser {
         }
 
         if let TokenKind::Identifier(first) = &self.current().kind {
-            let known_type = matches!(
-                first.as_str(),
-                "int" | "flt" | "str" | "bool" | "none" | "type" | "ls"
-            );
+            let known_type = self.datatables.contains(first)
+                || matches!(
+                    first.as_str(),
+                    "int" | "flt" | "str" | "bool" | "none" | "type" | "ls"
+                );
             let saved = self.pos;
             let annotation = self.parse_type();
+            if known_type {
+                if let Err(error) = &annotation {
+                    return Err(error.clone());
+                }
+            }
             let is_declaration = annotation.is_ok()
                 && matches!(
                     self.current().kind,
@@ -1667,8 +1824,16 @@ impl Parser {
                         "Cannot declare a variable of type 'type'",
                     ));
                 }
-                if !valid_type(&declared_type.name) {
-                    return Err(Diagnostic::new(declared_type.span, "Invalid variable type"));
+                if !valid_type(&declared_type.name)
+                    && !self.datatables.contains(&declared_type.name)
+                {
+                    return Err(Diagnostic::new(
+                        declared_type.span,
+                        format!(
+                            "Unknown or unsupported variable type '{}'",
+                            declared_type.name
+                        ),
+                    ));
                 }
                 self.expect_symbol(":=")?;
                 return Ok(Statement::Declare {
@@ -1689,6 +1854,12 @@ impl Parser {
             let target_span = expr.span;
 
             return match expr.kind {
+                ExprKind::Cell(owner, cell) => Ok(Statement::AssignCell {
+                    owner,
+                    cell,
+                    index: None,
+                    value,
+                }),
                 ExprKind::Variable(text) => Ok(Statement::Assign {
                     name: Name {
                         text,
@@ -1700,7 +1871,14 @@ impl Parser {
                 ExprKind::Index(array, index) => {
                     let array_span = array.span;
 
-                    if let ExprKind::Variable(text) = array.kind {
+                    if let ExprKind::Cell(owner, cell) = array.kind {
+                        Ok(Statement::AssignCell {
+                            owner,
+                            cell,
+                            index: Some(*index),
+                            value,
+                        })
+                    } else if let ExprKind::Variable(text) = array.kind {
                         Ok(Statement::AssignIndex {
                             name: Name {
                                 text,
@@ -1814,6 +1992,7 @@ impl Parser {
 
                         StringPart::Code(tokens) => {
                             let mut sub = Parser::new(tokens);
+                            sub.datatables.clone_from(&self.datatables);
                             let expr = sub.parse_expression(0)?;
 
                             if !matches!(&sub.current().kind, TokenKind::Eof) {
@@ -1913,6 +2092,12 @@ impl Parser {
                         ));
                     }
 
+                    if !self.symbol("(") {
+                        return Ok(Expr::new(
+                            ExprKind::Cell(Name { text: name, span }, function),
+                            span,
+                        ));
+                    }
                     self.expect_symbol("(")?;
 
                     let mut args = Vec::new();
@@ -1939,6 +2124,8 @@ impl Parser {
                         function,
                         args,
                     }
+                } else if self.symbol("(") && self.datatables.contains(&name) {
+                    self.parse_constructor(Name { text: name, span })?
                 } else if self.symbol("(") {
                     self.advance();
 
@@ -2046,6 +2233,7 @@ struct UnresolvedCall {
 }
 
 struct Checker {
+    tables: HashMap<String, Vec<Parameter>>,
     scopes: Vec<HashMap<String, VarInfo>>,
     functions: HashMap<String, FuncInfo>,
     function_order: Vec<String>,
@@ -2061,6 +2249,7 @@ struct Checker {
 impl Checker {
     fn new() -> Self {
         Self {
+            tables: HashMap::new(),
             scopes: vec![HashMap::new()],
             functions: HashMap::new(),
             function_order: Vec::new(),
@@ -2169,7 +2358,18 @@ impl Checker {
         }
     }
 
+    fn mark_type_used(&mut self, ty: &str) {
+        if let Some(info) = self.scopes[0].get_mut(ty) {
+            if info.kind == "Datatable" {
+                info.used = true;
+            }
+        }
+    }
+
     fn declare(&mut self, name: &Name, ty: Option<String>, kind: &'static str) {
+        if let Some(ty) = &ty {
+            self.mark_type_used(ty);
+        }
         if self.functions.contains_key(&name.text) {
             self.err(
                 name.span,
@@ -2213,6 +2413,10 @@ impl Checker {
     fn assignment_target(&mut self, name: &Name) -> Option<(usize, String)> {
         for index in (0..self.scopes.len()).rev() {
             if let Some(info) = self.scopes[index].get(&name.text) {
+                if info.kind == "Datatable" {
+                    self.err(name.span, "Cannot assign to a Datatable type");
+                    return None;
+                }
                 if info.kind == "module" {
                     self.err(
                         name.span,
@@ -2281,6 +2485,35 @@ impl Checker {
         }
     }
 
+    fn cell_type(&mut self, owner: &Name, cell: &Name) -> Option<String> {
+        let ty = self.expr_type(&Expr::new(
+            ExprKind::Variable(owner.text.clone()),
+            owner.span,
+        ))?;
+        let cells = self.tables.get(&ty);
+        if let Some(cells) = cells {
+            if let Some(found) = cells.iter().find(|c| c.name.text == cell.text) {
+                return Some(found.declared_type.name.clone());
+            }
+            self.err(
+                cell.span,
+                format!("Unknown cell '{}' of Datatable '{}'", cell.text, ty),
+            );
+        } else {
+            self.err(owner.span, format!("'{}' is not a Datatable", owner.text));
+        }
+        None
+    }
+
+    fn check_display(&mut self, expr: &Expr) {
+        if self
+            .expr_type(expr)
+            .is_some_and(|ty| self.tables.contains_key(&ty))
+        {
+            self.err(expr.span, "Cannot display an entire Datatable");
+        }
+    }
+
     fn check_stmt(&mut self, stmt: &Stmt) {
         if let Statement::Import { path, alias } = &stmt.kind {
             if self.seen_non_import {
@@ -2312,6 +2545,34 @@ impl Checker {
 
         match &stmt.kind {
             Statement::Import { .. } => unreachable!(),
+            Statement::Datatable(name, cells) => {
+                self.declare(name, None, "Datatable");
+                self.tables.insert(name.text.clone(), cells.clone());
+            }
+            Statement::AssignCell {
+                owner,
+                cell,
+                index,
+                value,
+            } => {
+                let mut expected = self.cell_type(owner, cell);
+                self.assignment_target(owner);
+                if let Some(index) = index {
+                    self.check_index_expr(index);
+                    expected = expected.and_then(|ty| list_element_type(&ty));
+                    if expected.is_none() {
+                        self.err(cell.span, "Indexed assignment requires a list cell");
+                    }
+                }
+                if let (Some(expected), Some(actual)) = (expected, self.expr_type(value)) {
+                    if !type_accepts(&expected, &actual) {
+                        self.err(
+                            value.span,
+                            format!("Cell '{}' expects {expected}, got {actual}", cell.text),
+                        );
+                    }
+                }
+            }
 
             Statement::Function(definition) => {
                 self.check_function(definition);
@@ -2528,6 +2789,9 @@ impl Checker {
 
         self.function_order.push(name.text.clone());
 
+        if let FunctionResult::Value(ty) = &definition.result {
+            self.mark_type_used(&ty.name);
+        }
         self.current_function = Some((name.text.clone(), definition.result.clone()));
 
         let enclosing_loop_depth = self.loop_depth;
@@ -2611,12 +2875,54 @@ impl Checker {
 
     fn infer_result(&mut self, expr: &Expr) -> Option<FunctionResult<String>> {
         match &expr.kind {
+            ExprKind::Cell(owner, cell) => self.cell_type(owner, cell),
+            ExprKind::Construct(name, initializers) => {
+                let cells = self.tables.get(&name.text)?.clone();
+                self.mark_type_used(&name.text);
+                let mut seen = HashSet::new();
+                for (ty, cell, value) in initializers {
+                    let actual = self.expr_type(value);
+                    if !seen.insert(&cell.text) {
+                        self.err(cell.span, "Repeated cell initializer");
+                    }
+                    if let Some(def) = cells.iter().find(|c| c.name.text == cell.text) {
+                        if def.declared_type.name != ty.name {
+                            self.err(
+                                ty.span,
+                                format!(
+                                    "Cell '{}' requires annotation {}",
+                                    cell.text, def.declared_type.name
+                                ),
+                            );
+                        }
+                        if let Some(actual) =
+                            actual.filter(|ty| !type_accepts(&def.declared_type.name, ty))
+                        {
+                            self.err(
+                                value.span,
+                                format!(
+                                    "Cell '{}' expects {}, got {actual}",
+                                    cell.text, def.declared_type.name
+                                ),
+                            );
+                        }
+                    } else {
+                        self.err(cell.span, format!("Unknown cell '{}'", cell.text));
+                    }
+                }
+                for cell in cells {
+                    if !seen.contains(&cell.name.text) {
+                        self.err(name.span, format!("Missing cell '{}'", cell.name.text));
+                    }
+                }
+                Some(name.text.clone())
+            }
             ExprKind::Literal(value) => Some(value.type_name()),
 
             ExprKind::Interpolate(parts) => {
                 for part in parts {
                     if let InterpolatedPart::Expr(inner) = part {
-                        self.expr_type(inner);
+                        self.check_display(inner);
                     }
                 }
 
@@ -2655,6 +2961,13 @@ impl Checker {
                 }
 
                 match found {
+                    Some(("Datatable", _)) => {
+                        self.err(
+                            expr.span,
+                            "Expected a Datatable instance, found its type name",
+                        );
+                        None
+                    }
                     Some(("module", _)) => {
                         self.err(expr.span, format!("'{}' is a module, not a variable", name));
                         None
@@ -2705,7 +3018,9 @@ impl Checker {
                     {
                         "bool"
                     }
-                    "==" | "!=" if is_list_type(&a) && a == b => "bool",
+                    "==" | "!=" if (is_list_type(&a) || self.tables.contains_key(&a)) && a == b => {
+                        "bool"
+                    }
                     _ => {
                         self.err(
                             expr.span,
@@ -3221,7 +3536,7 @@ impl Checker {
         match name {
             "Output" => {
                 if self.expect_count(name, args, 1, span) {
-                    self.expr_type(&args[0]);
+                    self.check_display(&args[0]);
                 }
 
                 return Some(FunctionResult::NoValue);
@@ -3666,6 +3981,32 @@ impl Interpreter {
 
     fn execute_stmt(&mut self, stmt: &Stmt) -> EResult<ExecFlow> {
         match &stmt.kind {
+            Statement::Datatable(..) => {}
+            Statement::AssignCell {
+                owner,
+                cell,
+                index,
+                value,
+            } => {
+                let index = index.as_ref().map(|i| self.evaluate(i)).transpose()?;
+                let value = self.evaluate(value)?;
+                let target = self.target_mut(owner)?;
+                let Value::Datatable(_, cells) = &mut target.value else {
+                    return Err(Diagnostic::new(owner.span, "Expected Datatable"));
+                };
+                let slot = cells
+                    .get_mut(&cell.text)
+                    .ok_or_else(|| Diagnostic::new(cell.span, "Unknown cell"))?;
+                if let Some(index) = index {
+                    let (Value::Int(i), Value::List(_, items)) = (index, slot) else {
+                        return Err(Diagnostic::new(cell.span, "Invalid cell index"));
+                    };
+                    let pos = resolve_index(i, items.len(), false, cell.span)?;
+                    items[pos] = value;
+                } else {
+                    *slot = value;
+                }
+            }
             Statement::Import { path, alias } => {
                 let scope = self.scopes.last_mut().unwrap();
                 scope.insert(
@@ -3950,6 +4291,19 @@ impl Interpreter {
 
     fn evaluate_result(&mut self, expr: &Expr) -> EResult<FunctionResult<Value>> {
         match &expr.kind {
+            ExprKind::Construct(name, initializers) => {
+                let mut cells = HashMap::new();
+                for (_, cell, expr) in initializers {
+                    cells.insert(cell.text.clone(), self.evaluate(expr)?);
+                }
+                Ok(Value::Datatable(name.text.clone(), cells))
+            }
+            ExprKind::Cell(owner, cell) => {
+                let Some(Variable { value: Value::Datatable(_, cells), .. }) = self.lookup(&owner.text) else {
+                    return Err(Diagnostic::new(owner.span, "Expected Datatable"));
+                };
+                cells.get(&cell.text).cloned().ok_or_else(|| Diagnostic::new(cell.span, "Unknown cell"))
+            }
             ExprKind::Literal(value) => Ok(value.clone()),
 
             ExprKind::Interpolate(parts) => {
@@ -3962,7 +4316,7 @@ impl Interpreter {
                         }
 
                         InterpolatedPart::Expr(inner) => {
-                            result.push_str(&self.evaluate(inner)?.display());
+                            result.push_str(&self.evaluate(inner)?.display(inner.span)?);
                         }
                     }
                 }
@@ -4146,6 +4500,9 @@ impl Interpreter {
                     (Value::Bool(a), "||", Value::Bool(b)) => Value::Bool(a || b),
                     (Value::Type(a), "==", Value::Type(b)) => Value::Bool(a == b),
                     (Value::Type(a), "!=", Value::Type(b)) => Value::Bool(a != b),
+                    (Value::Datatable(ta, a), op @ ("==" | "!="), Value::Datatable(tb, b)) if ta == tb => {
+                        Value::Bool(if op == "==" { a == b } else { a != b })
+                    }
                     (Value::List(ta, a), "==", Value::List(tb, b)) => {
                         Value::Bool(ta == tb && a == b)
                     }
@@ -4711,7 +5068,7 @@ impl Interpreter {
                 Self::check_count(name, args.len(), 1, span)?;
 
                 let value = self.evaluate(&args[0])?;
-                let text = value.display();
+                let text = value.display(args[0].span)?;
 
                 let mut stdout = io::stdout().lock();
 
@@ -5966,11 +6323,15 @@ Output(Includes(items, ""))"#;
     #[test]
     fn fractional_output_preserves_tiny_nonzero_values() {
         assert_eq!(
-            Value::Flt(0.00000000000000001).display(),
+            Value::Flt(0.00000000000000001)
+                .display(Span::new(1, 1, 1))
+                .unwrap(),
             "0.00000000000000001"
         );
         assert_eq!(
-            Value::Flt(1.2345678901234567).display(),
+            Value::Flt(1.2345678901234567)
+                .display(Span::new(1, 1, 1))
+                .unwrap(),
             "1.2345678901234567"
         );
     }

@@ -114,6 +114,18 @@
           "match": "<=|>="
         },
         {
+          "name": "meta.datatable.declaration.epholang",
+          "match": "\\b(datatable)\\s+((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.epholang"
+            },
+            "2": {
+              "name": "entity.name.type.epholang"
+            }
+          }
+        },
+        {
           "name": "meta.function.declaration.epholang",
           "match": "\\b(function|procedure)(\\s+)((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
           "captures": {
@@ -149,6 +161,21 @@
             },
             "3": {
               "name": "entity.name.function.epholang"
+            }
+          }
+        },
+        {
+          "name": "meta.cell.access.epholang",
+          "match": "\\b((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)(:)((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "variable.other.readwrite.epholang"
+            },
+            "2": {
+              "name": "punctuation.accessor.epholang"
+            },
+            "3": {
+              "name": "variable.other.property.epholang"
             }
           }
         },

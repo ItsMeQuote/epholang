@@ -30,6 +30,9 @@ assert(match('meta.function.declaration.epholang', 'function calculateArea(flt r
 assert(!match('meta.function.declaration.epholang', 'CalculateArea func := function(flt radius) -> flt:'));
 assert.equal(match('meta.function-call.module.epholang','math:RandomInterval(1, 6)')[3], 'RandomInterval');
 assert.equal(match('meta.function-call.module.epholang','stringTools:ToUpperCase("hi")')[1], 'stringTools');
+assert.equal(match('meta.datatable.declaration.epholang', 'datatable point:')[2], 'point');
+assert.equal(match('meta.cell.access.epholang', 'top:x')[3], 'x');
+assert.equal(snippets.Datatable.prefix, 'datatable');
 for (const token of ['int', 'flt', 'str', 'bool', 'none', 'type', 'ls', 'list']) {
   assert(match('storage.type.epholang', token), `Not highlighted: ${token}`);
 }

@@ -6,7 +6,11 @@ All notable changes to Epholang are recorded here.
 
 ## 0.4.0 “Gamma” (unreleased)
 
+Added Datatables with named typed cells, nominal typing and value semantics.
+
 ### Breaking Change
+
+The word `datatable` is reserved.
 
 Functions may call other functions and update local variables. Calling a procedure, performing I/O or drawing a random number with `math:RandomInterval` inside a function is a static error. Move these operations to a procedure or the top level and pass the resulting values to the function as arguments.
 

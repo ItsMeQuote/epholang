@@ -77,13 +77,17 @@ Beta changed how programs express block structure, return values and type altern
 
 Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.
 
+## 0.4.0 Gamma (in development)
+
+Added Datatables with named typed cells, nominal typing and value semantics. [08_datatables.epho](examples/08_datatables.epho)
+
 ## After Beta
 
 These are existing areas of interest. The project has not assigned them to a release or set a date. Each question below identifies a decision or an observable outcome that would help evaluate the work.
 
 | Area | Starting point in 0.3 | Open work |
 | --- | --- | --- |
-| Types and checking | Unions can describe a variable or a list element. List elements are scalar values. | Explore nested lists and user-defined types. Define what declarations, indexing, assignment and diagnostics would mean before choosing syntax. |
+| Types and checking | Unions can describe a variable or a list element. List elements are scalar values. | Explore nested lists. Define what declarations, indexing, assignment and diagnostics would mean before choosing syntax. |
 | Error handling | Invalid conversions and out-of-bounds reads can stop execution. Some operations offer a predicate such as `IsConvertible`. | Explore representing errors as values. Decide how a caller would inspect a failure and how this fits the explicit-result rules. |
 | Modules | Programs import the built-in `strings`, `math` and `types` modules by alias. | Explore user-defined modules and imports, including name visibility, loading order and cycles. |
 | Numbers and library | Numeric types are distinct and precision checks can reject integer division or conversion. | Review precision rules against concrete examples. Use demonstrated needs to select additions to existing or new modules and document their boundary cases. |

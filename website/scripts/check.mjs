@@ -26,6 +26,7 @@ for (const file of [
   "05_strings",
   "06_math",
   "07_types",
+  "08_datatables",
 ])
   assert(existsSync(`../examples/${file}.epho`));
 assert(existsSync("../editors/vscode/syntaxes/epholang.tmLanguage.json"));
