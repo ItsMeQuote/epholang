@@ -5,7 +5,7 @@
 </p>
 
 <div align="center">
-  <h1>Epholang</h1>
+  <h1>Epholang 0.4.0 “Gamma” (γ)</h1>
 </div>
 
 <p align="center">
@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/version-0.3.1-blue" alt="Version"></a>
+  <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.4.0"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="Version"></a>
   <img src="https://img.shields.io/badge/implemented%20in-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ItsMeQuote/epholang" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License"></a>
   <a href="https://github.com/ItsMeQuote/epholang/actions/workflows/ci.yml"><img src="https://github.com/ItsMeQuote/epholang/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -24,7 +24,7 @@
 
 ---
 
-[Beta handbook](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [Roadmap](ROADMAP.md) · [Installation](https://github.com/ItsMeQuote/epholang/wiki/Installation) · [Tutorial](https://github.com/ItsMeQuote/epholang/wiki/Hello-World) · [Language reference](https://github.com/ItsMeQuote/epholang/wiki/Syntax-Overview) · [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) · [CLI and VS Code](https://github.com/ItsMeQuote/epholang/wiki/CLI-Reference) · [Migration from 0.2 to 0.3](MIGRATION.md) · [Download 0.3.1](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1)
+[Gamma handbook](https://github.com/ItsMeQuote/epholang/wiki/Handbook) · [Roadmap](ROADMAP.md) · [Installation](https://github.com/ItsMeQuote/epholang/wiki/Installation) · [Tutorial](https://github.com/ItsMeQuote/epholang/wiki/Hello-World) · [Language reference](https://github.com/ItsMeQuote/epholang/wiki/Syntax-Overview) · [Standard library](https://github.com/ItsMeQuote/epholang/wiki/Standard-Library) · [CLI and VS Code](https://github.com/ItsMeQuote/epholang/wiki/CLI-Reference) · [Migrate from Beta](MIGRATION.md) · [Download 0.4.0](https://github.com/ItsMeQuote/epholang/releases/tag/0.4.0)
 
 ## Why Epholang?
 
@@ -68,7 +68,7 @@ The language uses explicit types (`int`, `flt`, `str`, `bool`), typed functions,
 
 Function names follow **PascalCase by convention**, while variables and module aliases typically use **camelCase**. Naming style is _not_ enforced by the interpreter.
 
-Find seven ready-to-run programs in [`examples/`](examples/) and the extended language guide in the [GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki).
+Find eight ready-to-run programs in [`examples/`](examples/) and the extended language guide in the [GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki).
 
 ## Getting started
 
@@ -76,12 +76,12 @@ Find seven ready-to-run programs in [`examples/`](examples/) and the extended la
 
 ### Download or build
 
-Build the interpreter from the same source checkout to run the examples in this guide. Published builds and matching extensions are available from [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1).
+Build the interpreter from the same source checkout to run the examples in this guide. Published builds and matching extensions are available from [Releases](https://github.com/ItsMeQuote/epholang/releases/tag/0.4.0).
 
 To build from source, install a stable [Rust toolchain](https://www.rust-lang.org/tools/install):
 
 ```sh
-git clone --branch 0.3.1 https://github.com/ItsMeQuote/epholang.git
+git clone --branch 0.4.0 https://github.com/ItsMeQuote/epholang.git
 cd epholang
 cargo build --release --locked
 ```
@@ -111,7 +111,7 @@ cargo run -- run examples/03_loops.epho
 
 Use the extension and CLI from the same version of Epholang. To try the extension from this checkout, open a VS Code Extension Development Host with `--extensionDevelopmentPath` set to the full path of `editors/vscode`. If the matching CLI is outside your `PATH`, set `epholang.executablePath` to its full path.
 
-Epholang files use tabs and format on save by default. The VS Code **Format Document** command also invokes EphoFMT. The extension highlights `-|` and the discard marker. EphoFMT formats `_=F()` as `_ = F()`. Use `check` to verify that `F()` produces a value.
+Epholang files use tabs and format on save by default. The VS Code **Format Document** command also invokes EphoFMT. The extension highlights `procedure` and the discard marker. EphoFMT formats `_=F()` as `_ = F()`. Use `check` to verify that `F()` produces a value.
 
 ## Language at a glance
 
@@ -122,6 +122,7 @@ Epholang files use tabs and format on save by default. The VS Code **Format Docu
 | Lists       | `ls<int>`, `ls<flt>`, `ls<str>`, `ls<bool>`, `ls<none>` — one level deep |
 | Variables   | `int age := 20` and `age = 21`                                           |
 | Functions   | `function Square(int x) -> int:`                                         |
+| Procedures  | `procedure Display(str text):`                                           |
 | Conditions  | `if …: / else if …: / else:`                                             |
 | Loops       | `loop condition:` or `loop item in items:`                               |
 | Strings     | `Output("Hello, #{name}!\n")`                                            |
@@ -131,10 +132,12 @@ Epholang files use tabs and format on save by default. The VS Code **Format Docu
 
 **Strings** support nested interpolation, such as `"Result: #{strings:Repeat("Hi #{name}", 2)}"`. Keep each interpolation on one physical line. Escapes such as `\n` and `\"` are still available in string text.
 
-**Functions** are declared at the top level before use. Each parameter has an explicit type. Default arguments and recursion are forbidden. In a function declared with `-> T`, every path must return a value with a typed `return T expression`. The marker `-|` is valid only in a function header. Such a function finishes at the end of its body and forbids every form of `return`.
+**Functions and procedures** are declared at the top level before use. Each parameter has an explicit type. Default arguments and recursion are forbidden. In a function declared with `-> T`, every path must return a value with a typed `return T expression`. Starting with 0.4.0 Gamma, declare a procedure with `procedure` and omit the result type. A procedure finishes at the end of its body and forbids every form of `return`.
+
+Functions may call other functions and update local variables. Calling a procedure, performing I/O or drawing a random number with `math:RandomInterval` inside a function is a static error. Move these operations to a procedure or the top level and pass the resulting values to the function as arguments.
 
 ```epholang
-function Display(str message) -|:
+procedure Display(str message):
 	Output(message)
 
 function Find() -> none:
@@ -148,6 +151,8 @@ _ = Find()
 
 Here `Find()` returns the value `null` of type `none`. You can store, print, or explicitly discard it. `Display()` and `Output()` produce no value. Call them as statements. Assigning their result, passing it as an argument, or writing `_ = Display("Ready")` is a static error.
 
+Functions and procedures can read and update only their own parameters and local variables. Pass top-level values as arguments, as in `DisplaySquare(inputValue)`. Previously declared types and subroutines and imported modules remain available under the usual rules.
+
 **Using results.** Every expression that produces a value must use it in context. For example, standalone `42`, `result`, and `Length("abc") + 1` are errors. Use `_ = expression` to evaluate an expression once for its effects and discard its value. Errors propagate normally. A single `_` is valid only on the left of this statement. It creates no binding. Both `_ := value` and `result = _` are errors. Epholang has no operation to delete declarations through `_`. Names such as `_item` follow the ordinary identifier rules.
 
 **Union types** use `|`. For example, `int | str` allows an integer or a string and `ls<int | str>` allows both types as list elements.
@@ -157,6 +162,28 @@ Here `Find()` returns the value `null` of type `none`. You can store, print, or 
 **Input and output** do not add a newline automatically. Use `\n` explicitly.
 
 **Arithmetic** distinguishes `int` and `flt`. An `int / int` expression returns `flt` only when its mathematical quotient is exactly representable in binary64 (`5 / 2` works; `1 / 3` raises a runtime error). Integer overflow is an error, and mixed numeric operations require explicit conversion.
+
+**Logical expressions.** When mixing `&&` and `||` at the same expression level, use parentheses to group the operations. For example, `(a && b) || c` is valid, while `(a && b || c)` is a syntax error. Chains of the same operator, such as `a && b && c`, are valid. The rule also applies to multiline expressions, arguments and interpolation.
+
+### Datatables (0.4.0 Gamma)
+
+A Datatable is a named type with a fixed set of typed cells. Declare it at the top level before use. Supply the type, name and value of every cell exactly once, one cell per line indented with a tab. Initializer expressions run from top to bottom in the order written.
+
+```epholang
+datatable point:
+	flt x
+	flt y
+
+point p := point(
+	flt y = 2.0
+	flt x = 1.0
+)
+point copy := p
+copy:x = 5.0
+Output("#{p:x}, #{copy:x}\n")
+```
+
+Assignment, argument passing and function returns copy the value, including lists stored in cells. The operators `==` and `!=` compare the contents of instances of the same type. Select individual cells for output. A Datatable cannot occur inside another Datatable, a list or a union. [08_datatables.epho](examples/08_datatables.epho)
 
 ## Built-in functions
 
@@ -212,6 +239,10 @@ Diagnostics point to the affected file, line, column, and source span.
 
 Every user declaration needs a syntactic reference after it is declared. This includes parameters, loop variables, import aliases and names starting with `_`. A valid assignment counts as a reference, as does a reference in a branch that will never execute.
 
+## Upgrading from Beta
+
+Follow the [Gamma migration guide](MIGRATION.md) to separate calculation and I/O, pass data through parameters and group logical operators.
+
 ## Upgrading to 0.3.0 Beta
 
 For 0.2 source, migrate block indentation and function signatures first. Then review every standalone expression and every caller that expected a value from `Output`. The [migration guide](MIGRATION.md) pairs old and new syntax. The [diagnostics guide](https://github.com/ItsMeQuote/epholang/wiki/Diagnostics) explains the messages you may encounter when checking the migrated file.
@@ -228,8 +259,6 @@ The following features and improvements are planned for future development. Prio
 
 | Priority | Task/feature |
 |---|---|
-| High | Complete the procedural programming model |
-| High | User-defined data types |
 | Medium | Improve error diagnostics and debugging capabilities |
 | Medium | User-defined modules |
 | Low | Error handling as values |
@@ -257,4 +286,4 @@ The language design — including its syntax, semantics, rules, and design decis
 
 Updates and discussion (in Russian): [t.me/epholang](https://t.me/epholang).
 
-Licensed under [MIT](LICENSE).
+Licensed under [GNU General Public License v3.0 or later (GPL-3.0-or-later)](LICENSE).

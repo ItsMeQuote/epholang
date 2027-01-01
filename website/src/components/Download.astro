@@ -6,7 +6,7 @@ import { Download } from "@lucide/astro";
 import { currentVersion, repo, url, t, type Lang } from "../data/site";
 import release from "../data/release.json";
 const { lang } = Astro.props as { lang: Lang };
-const current = release.tag === currentVersion;
+const current = release.tag === currentVersion && !release.draft && !release.prerelease;
 const tr = (ru: string, en: string) => t(lang, ru, en);
 ---
 
@@ -14,14 +14,14 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
   <div class="notice">
     <p>
       {tr(ru.currentRelease, "Current release")}:{" "}
-      <strong>Epholang {currentVersion}</strong>{" "}
+      <strong>Epholang {currentVersion} — Gamma (γ)</strong>{" "}
       {current && release.publishedAt && <time datetime={release.publishedAt}>
         {new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "en-GB", {
           dateStyle: "long",
           timeZone: "UTC",
         }).format(new Date(release.publishedAt))}
       </time>}
-      {current && release.prerelease && tr(ru.prerelease, "Prerelease.")}
+      {current && tr("Стабильный выпуск", "Stable release")}
     </p>
   </div>
   <div class="download-grid">
@@ -48,6 +48,10 @@ const tr = (ru: string, en: string) => t(lang, ru, en);
           <Download size={16} aria-hidden="true" />
           {asset.name}
         </a>
+        <details>
+          <summary>SHA-256 · {asset.size.toLocaleString(lang)} {tr("байт", "bytes")}</summary>
+          <code style="overflow-wrap:anywhere">{asset.digest.slice(7)}</code>
+        </details>
       </section>
     ))}
   </div>

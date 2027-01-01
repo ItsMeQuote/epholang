@@ -4,6 +4,24 @@
 
 All notable changes to Epholang are recorded here.
 
+## 0.4.0 “Gamma” (γ)
+
+Added Datatables with named typed cells, nominal typing and value semantics.
+
+EphoFMT supports multiline Datatable construction and preserves explicit groups. The VS Code extension highlights cell access and adds a `datatable` snippet. The project license changed from MIT to GPL-3.0-or-later. See [NOTICE](NOTICE) for the earlier distribution terms.
+
+### Breaking Changes
+
+Functions and procedures can read and update only their own parameters and local variables. Pass top-level values as arguments, as in `DisplaySquare(inputValue)`. Previously declared types and subroutines and imported modules remain available under the usual rules.
+
+When mixing `&&` and `||` at the same expression level, use parentheses to group the operations. For example, `(a && b) || c` is valid, while `(a && b || c)` is a syntax error. Chains of the same operator, such as `a && b && c`, are valid. The rule also applies to multiline expressions, arguments and interpolation.
+
+The word `datatable` is reserved.
+
+Functions may call other functions and update local variables. Calling a procedure, performing I/O or drawing a random number with `math:RandomInterval` inside a function is a static error. Move these operations to a procedure or the top level and pass the resulting values to the function as arguments.
+
+Replace `function Display(int result) -|:` with `procedure Display(int result):`. The word `procedure` is now reserved. The procedure body, calls such as `Display(42)` and function declarations with `-> T` stay the same.
+
 ## 0.3.1
 
 Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.

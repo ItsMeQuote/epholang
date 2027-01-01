@@ -70,11 +70,11 @@
       "\t$0"
     ]
   },
-  "Function without a result": {
-    "prefix": "function-no-result",
-    "description": "Declare a function that finishes at the end of its body",
+  "Procedure": {
+    "prefix": "procedure",
+    "description": "Declare an Epholang procedure",
     "body": [
-      "function ${1:Display}() -|:",
+      "procedure ${1:Display}():",
       "\tOutput(${2:\"Hello\"})",
       "$0"
     ]
@@ -84,6 +84,14 @@
     "description": "Evaluate an expression and discard its value",
     "body": [
       "_ = ${1:expression}"
+    ]
+  },
+  "Datatable": {
+    "prefix": "datatable",
+    "description": "Declare a Datatable with a typed cell",
+    "body": [
+      "datatable ${1:point}:",
+      "\t${2:flt} ${3:x}"
     ]
   }
 }

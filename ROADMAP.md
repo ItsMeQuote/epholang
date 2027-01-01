@@ -6,7 +6,7 @@ This document outlines the development of Epholang, including completed mileston
 
 Epholang is an experimental programming language. Features, priorities, and release plans may change as the language evolves.
 
-The current release is 0.3.1. See [After Beta](#after-beta) for open work.
+The current stable release is 0.4.0 “Gamma” (γ). See [After Gamma](#after-gamma) for open work.
 
 ## Version 0.1.0 — Released
 
@@ -77,17 +77,23 @@ Beta changed how programs express block structure, return values and type altern
 
 Starting without arguments and passing `--help` print the same help to stdout. The `--version` option prints the package version. Both operations exit with status 0. Unknown commands and incorrect argument counts produce a diagnostic on stderr and exit with status 1 before opening a file.
 
-## After Beta
+## 0.4.0 “Gamma” (γ) — released
+
+Declare procedures with `procedure`. Functions perform pure calculations. Both kinds of subroutine take their inputs through parameters. Expressions mixing `&&` and `||` require explicit grouping. [Migration](MIGRATION.md)
+
+Added Datatables with named typed cells, nominal typing and value semantics. [08_datatables.epho](examples/08_datatables.epho)
+
+## After Gamma
 
 These are existing areas of interest. The project has not assigned them to a release or set a date. Each question below identifies a decision or an observable outcome that would help evaluate the work.
 
-| Area | Starting point in 0.3 | Open work |
+| Area | Starting point in Gamma | Open work |
 | --- | --- | --- |
-| Types and checking | Unions can describe a variable or a list element. List elements are scalar values. | Explore nested lists and user-defined types. Define what declarations, indexing, assignment and diagnostics would mean before choosing syntax. |
+| Types and checking | Unions can describe a variable or a list element. List elements are scalar values. | Explore nested lists. Define what declarations, indexing, assignment and diagnostics would mean before choosing syntax. |
 | Error handling | Invalid conversions and out-of-bounds reads can stop execution. Some operations offer a predicate such as `IsConvertible`. | Explore representing errors as values. Decide how a caller would inspect a failure and how this fits the explicit-result rules. |
 | Modules | Programs import the built-in `strings`, `math` and `types` modules by alias. | Explore user-defined modules and imports, including name visibility, loading order and cycles. |
 | Numbers and library | Numeric types are distinct and precision checks can reject integer division or conversion. | Review precision rules against concrete examples. Use demonstrated needs to select additions to existing or new modules and document their boundary cases. |
 | Tools and documentation | The CLI checks, runs and formats files. The extension supplies highlighting, snippets and formatting. The release uses a cross-platform build matrix. | Improve diagnostic guidance, deepen Wiki coverage, explore editor assistance and expand runtime test coverage across platforms. |
 | Native compiler research | The released CLI executes programs with a tree-walking interpreter. | Compare compilation strategies and runtime requirements. An initial prototype could compare a small program's output and errors against the interpreter. |
 
-For the behavior supported today, use the [Beta handbook on GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki/Handbook). Future experiments may change or be dropped as the language evolves.
+For the behavior supported today, use the [Gamma handbook on GitHub Wiki](https://github.com/ItsMeQuote/epholang/wiki/Handbook). Future experiments may change or be dropped as the language evolves.

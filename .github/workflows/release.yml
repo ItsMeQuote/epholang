@@ -1,15 +1,35 @@
-name: Epholang Beta release
+name: Epholang release
 on:
   push:
-    tags: ['0.3.1-rc.*', '0.3.1']
+    branches: [dev, main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+    paths-ignore: ['website/src/data/release.json']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: package
+        run: |
+          set -euo pipefail
+          version=$(cargo metadata --locked --format-version 1 --no-deps | jq -er '.packages[0].version')
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "$version"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   binaries:
-    if: github.ref != 'refs/tags/0.3.1'
+    needs: version
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TARGET: ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
@@ -23,8 +43,6 @@ jobs:
           - { os: macos-15-intel, target: x86_64-apple-darwin }
           - { os: macos-15, target: aarch64-apple-darwin }
     runs-on: ${{ matrix.os }}
-    env:
-      TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
@@ -45,7 +63,7 @@ jobs:
         run: |
           set -eu
           mkdir -p dist unpack
-          stem="epholang-0.3.1-$TARGET"
+          stem="epholang-$VERSION-$TARGET"
           if [[ "$RUNNER_OS" == Windows ]]; then
             (cd "target/$TARGET/release" && 7z a "../../../dist/$stem.zip" epholang.exe)
             7z x "dist/$stem.zip" -ounpack
@@ -55,6 +73,8 @@ jobs:
             tar -xzf "dist/$stem.tar.gz" -C unpack
             cli=./unpack/epholang
           fi
+          test "$("$cli" --version)" = "Epholang v$VERSION"
+          test "$(find unpack -type f | wc -l)" -eq 1
           for source in examples/*.epho; do
             "$cli" format --check "$source"
             "$cli" run "$source"
@@ -79,7 +99,9 @@ jobs:
           if-no-files-found: error
 
   tools:
-    if: github.ref != 'refs/tags/0.3.1'
+    needs: version
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -104,13 +126,19 @@ jobs:
           npm ci
           npm test
           npm exec --yes --package @vscode/vsce@3.6.2 -- vsce package
-          unzip -p epholang-language-0.3.1.vsix extension/package.json | jq -e '.version == "0.3.1"'
+          vsix="epholang-language-$VERSION.vsix"
+          unzip -t "$vsix"
+          unzip -p "$vsix" extension/package.json | jq -e --arg v "$VERSION" '.version == $v and .name == "epholang-language"'
+          for file in extension.js syntaxes/epholang.tmLanguage.json snippets/epholang.json; do
+            unzip -p "$vsix" "extension/$file" | cmp "$file" -
+          done
+          unzip -p "$vsix" extension/LICENSE.txt | cmp LICENSE -
           curl -fsSL https://update.code.visualstudio.com/latest/linux-x64/stable | tar -xz -C "$RUNNER_TEMP"
-          "$RUNNER_TEMP/VSCode-linux-x64/bin/code" --extensions-dir "$RUNNER_TEMP/extensions" --install-extension epholang-language-0.3.1.vsix
+          "$RUNNER_TEMP/VSCode-linux-x64/bin/code" --extensions-dir "$RUNNER_TEMP/extensions" --install-extension "$vsix"
       - uses: actions/upload-artifact@v4
         with:
           name: vscode
-          path: editors/vscode/epholang-language-0.3.1.vsix
+          path: editors/vscode/epholang-language-${{ needs.version.outputs.version }}.vsix
           if-no-files-found: error
 
   bundle:
@@ -128,45 +156,45 @@ jobs:
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: beta-release-assets
+          name: release-assets
           path: dist/*
           if-no-files-found: error
 
   draft:
-    if: github.ref == 'refs/tags/0.3.1'
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [version, bundle]
     runs-on: ubuntu-24.04
-    permissions: { contents: write, actions: read }
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v6
-      - env:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: dist
+      - name: Stage and verify the complete release before publication
+        env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          set -eu
-          run=$(gh run list --workflow release.yml --commit "$GITHUB_SHA" --status success --limit 100 --json databaseId,headBranch --jq '[.[] | select(.headBranch | startswith("0.3.1-rc."))][0].databaseId // empty')
-          test -n "$run"
-          gh run download "$run" -n beta-release-assets -D dist
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          title=$(head -1 RELEASE.md | sed 's/^# //')
+          [[ "$title" == "Epholang $VERSION — "* ]]
           (cd dist && sha256sum -c SHA256SUMS)
-          gh release create 0.3.1 dist/* --verify-tag --draft --prerelease --title 'Epholang 0.3.1' --notes-file RELEASE.md
-          mkdir verify
-          gh release download 0.3.1 -D verify
+          gh release create "$VERSION" dist/* --verify-tag --draft --title "$title" --notes-file RELEASE.md
+          gh release download "$VERSION" -D verify
           cmp dist/SHA256SUMS verify/SHA256SUMS
           (cd verify && sha256sum -c SHA256SUMS)
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Record verified draft assets on the release branch
+      - name: Compare downloaded files with GitHub asset digests
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          set -eu
-          git fetch origin refs/heads/release/0.3.1
-          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
-          (cd website && npm run release:update -- --tag 0.3.1 --allow-draft)
-          jq -e '.tag == "0.3.1" and .draft == true and .publishedAt == null and (.assets | length == 10)' website/src/data/release.json
+          set -euo pipefail
+          (cd website && npm run release:update -- --tag "$VERSION" --allow-draft)
+          jq -e --arg v "$VERSION" '.tag == $v and .draft and (.prerelease | not) and .publishedAt == null and (.assets | length == 10)' website/src/data/release.json
           jq -r '.assets[] | (.digest | sub("^sha256:"; "")) + "  " + .name' website/src/data/release.json > verify/github-digests
           (cd verify && sha256sum -c github-digests)
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add website/src/data/release.json
-          git commit -m "Record verified Epholang 0.3.1 draft assets"
-          git push origin HEAD:refs/heads/release/0.3.1

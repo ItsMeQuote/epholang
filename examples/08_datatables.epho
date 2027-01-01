@@ -1,0 +1,21 @@
+datatable point:
+	flt x
+	flt y
+
+function CreatePoint(flt x, flt y) -> point:
+	return point point(
+		flt x = x
+		flt y = y
+	)
+
+function Shift(point p, flt offset) -> point:
+	p:x = p:x + offset
+	return point p
+
+procedure DisplayPoint(point p):
+	Output("#{p:x}, #{p:y}\n")
+
+point top := CreatePoint(50.0, 100.0)
+point bottom := Shift(top, 25.0)
+DisplayPoint(top)
+DisplayPoint(bottom)

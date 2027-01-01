@@ -75,14 +75,26 @@ test("one-line interpolation stops highlighting at a physical line break", async
 
 test("function results and discard have distinct scopes", async () => {
   const lines = await scopes([
-    "function F() -|:", "\t_ = 1", "function _N() -> none:",
-    "\treturn none null", "_item = _", "_ := 1", "function _() -|:",
+    "procedure F():", "\t_ = 1", "function _N() -> none:",
+    "\treturn none null", "_item = _", "_ := 1", "procedure _():",
   ].join("\n"));
-  assert(has(lines[0], "-|", "punctuation.separator.return-type"));
+  assert(has(lines[0], "procedure", "storage.type.function"));
+  assert(has(lines[0], "F", "entity.name.function.definition"));
   assert(has(lines[1], "_", "keyword.operator.discard"));
   assert(has(lines[2], "_N", "entity.name.function.definition"));
   assert(has(lines[2], "->", "punctuation.separator.return-type"));
   assert(has(lines[3], "return", "keyword.control"));
   assert(has(lines[4], "_item", "variable.other.readwrite"));
   for (const index of [4, 5, 6]) assert(has(lines[index], "_", "invalid.illegal.discard"));
+});
+
+test("Datatable cells and module calls have distinct scopes in Gamma", async () => {
+  const lines = await scopes([
+    "datatable point:", "\tflt x", "procedure Show(point p):",
+    '\tOutput("#{p:x} #{m:Round(p:x)}")',
+  ].join("\n"));
+  assert(has(lines[0], "datatable", "storage.type"));
+  assert(has(lines[0], "point", "entity.name.type"));
+  assert(has(lines[3], "x", "variable.other.property"));
+  assert(has(lines[3], "Round", "entity.name.function"));
 });

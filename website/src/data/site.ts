@@ -1,7 +1,7 @@
 import { ru } from "./site.ru";
 export type Lang = "ru" | "en";
 export const repo = "https://github.com/ItsMeQuote/epholang";
-export const currentVersion = "0.3.1";
+export const currentVersion = "0.4.0";
 export const base = "/epholang/";
 export const slugs = [
   "",
@@ -36,11 +36,11 @@ export const descriptions = {
     ru.anExperimentalProgrammingLanguageWithExplicitTypesAnd,
   ],
   en: [
-    "An experimental programming language with explicit types and strict static checking.",
+    "Epholang 0.4.0 Gamma, a procedural language with explicit types, Datatables and static checking.",
     "Install Epholang and run your first program step by step.",
     "Short Epholang guides and links to the GitHub Wiki.",
-    "Seven real Epholang examples: functions, loops, lists and modules.",
-    "Epholang: Windows, source builds and the VS Code extension.",
+    "Eight Epholang examples covering functions, loops, lists, modules and Datatables.",
+    "Epholang 0.4.0 Gamma for Windows, macOS and Linux, the VS Code extension and checksums.",
     "Epholang principles, limitations, authorship and contributing.",
   ],
 };
@@ -63,7 +63,7 @@ export const features = [
     ru.typedFunctions,
     "Typed functions",
     ru.functionHeadersDeclareAResultTypeWithOr,
-    "Function headers declare a result type with -> or mark the absence of a value with -|.",
+    "Use function with -> for a typed result. Use procedure for a call that produces no value.",
     "function Square(int value) -> int:",
   ],
   [
@@ -90,7 +90,7 @@ export const features = [
 ];
 export const limits = {
   ru: ru.theLanguageIsExperimentalNestedListsCustomTypes,
-  en: "The language is experimental. Nested lists, custom types and modules, errors as values and native compilation are unavailable. Breaking changes are possible.",
+  en: "The language is experimental. Nested lists, custom modules, errors as values and native compilation are unavailable. Breaking changes are possible.",
 };
 export const examples = [
   {
@@ -141,5 +141,12 @@ export const examples = [
     en: "Explicit conversion",
     r: ru.checkConvertibilityBeforeCallingConvert,
     e: "Check convertibility before calling Convert.",
+  },
+  {
+    file: "08_datatables.epho",
+    ru: "Ячейки Datatable",
+    en: "Datatable cells",
+    r: "Функция Shift изменяет локальную копию точки. Процедура DisplayPoint выводит координаты.",
+    e: "Shift changes a local copy of the point. DisplayPoint prints its coordinates.",
   },
 ];

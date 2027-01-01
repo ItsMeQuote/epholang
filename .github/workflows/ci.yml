@@ -87,33 +87,13 @@ jobs:
       - name: Build debug interpreter
         run: cargo build --locked
 
-      - name: Smoke test - Hello World
-        run: cargo run --locked -- run examples/01_hello.epho
-
-      - name: Smoke test - Functions
-        run: cargo run --locked -- run examples/02_functions.epho
-
-      - name: Smoke test - Loops
-        run: cargo run --locked -- run examples/03_loops.epho
-
-      - name: Smoke test - Lists
-        run: cargo run --locked -- run examples/04_lists.epho
-
-      - name: Smoke test - Strings
-        run: cargo run --locked -- run examples/05_strings.epho
-
-      - name: Smoke test - Math
-        run: cargo run --locked -- run examples/06_math.epho
-
-      - name: Smoke test - Types
-        run: cargo run --locked -- run examples/07_types.epho
-
-      - name: Check EphoFMT on all examples
-        if: runner.os == 'Linux'
+      - name: Exercise all examples
         shell: bash
         run: |
-          for example in examples/*.epho; do
-            ./target/debug/epholang format --check "$example"
+          set -euo pipefail
+          for source in examples/*.epho; do
+            ./target/debug/epholang format --check "$source"
+            ./target/debug/epholang run "$source"
           done
 
   vscode:

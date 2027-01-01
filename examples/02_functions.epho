@@ -1,8 +1,10 @@
 function Square(int value) -> int:
 	return int value * value
 
-function DisplaySquare(int value) -|:
+/* Keep output in the procedure so Square can be used in expressions. */
+procedure DisplaySquare(int value):
 	int square := Square(value)
 	Output("Square of #{value}: #{square}\n")
 
-DisplaySquare(7)
+int inputValue := 7
+DisplaySquare(inputValue)

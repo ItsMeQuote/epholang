@@ -8,8 +8,7 @@ use super::{Diagnostic, EResult, Lexed, Parser, Span, Token, TokenKind, lex_sour
 enum PieceKind {
     Code,
     Colon,
-    NoValueMarker,
-    DiscardEquals,
+    SpacedEquals,
     Comment,
     Separator,
 }
@@ -24,10 +23,14 @@ pub(crate) fn format(source: &str) -> EResult<String> {
     let Lexed {
         tokens,
         comments,
-        line_depths,
+        mut line_depths,
     } = lex_source(source)?;
     let mut parser = Parser::new(tokens);
     parser.parse_program()?;
+
+    for (line, opening, extra) in parser.constructor_layout {
+        line_depths[line - 1] = line_depths[opening - 1].map(|depth| depth + extra);
+    }
 
     let breaks = statement_breaks(&parser.tokens);
     let mut commas = parser.trailing_commas;
@@ -43,10 +46,10 @@ pub(crate) fn format(source: &str) -> EResult<String> {
                 PieceKind::Separator
             } else if token.symbol(":") {
                 PieceKind::Colon
-            } else if token.symbol("-|") {
-                PieceKind::NoValueMarker
-            } else if after_discard && token.symbol("=") {
-                PieceKind::DiscardEquals
+            } else if (after_discard && token.symbol("="))
+                || parser.cell_equals.contains(&token.bytes.start)
+            {
+                PieceKind::SpacedEquals
             } else {
                 PieceKind::Code
             };
@@ -112,7 +115,7 @@ fn render(
     let mut line = 0;
     let mut last_end = 0;
     let mut split_statement = false;
-    let mut after_discard_equals = false;
+    let mut after_spaced_equals = false;
     for piece in pieces {
         let start = piece.bytes.start;
         if matches!(piece.kind, PieceKind::Separator) {
@@ -145,11 +148,8 @@ fn render(
                     .count()
             });
             output.extend(std::iter::repeat_n('\t', depth));
-        } else if after_discard_equals
-            || matches!(
-                piece.kind,
-                PieceKind::NoValueMarker | PieceKind::DiscardEquals
-            )
+        } else if after_spaced_equals
+            || matches!(piece.kind, PieceKind::SpacedEquals)
             || (!matches!(piece.kind, PieceKind::Colon) && gap.contains([' ', '\t']))
         {
             output.push(' ');
@@ -159,7 +159,7 @@ fn render(
         if commas.binary_search(&piece.bytes.end).is_ok() {
             output.push(',');
         }
-        after_discard_equals = matches!(piece.kind, PieceKind::DiscardEquals);
+        after_spaced_equals = matches!(piece.kind, PieceKind::SpacedEquals);
         last_end = piece.bytes.end;
         split_statement = false;
     }
@@ -208,14 +208,15 @@ mod tests {
 
     #[test]
     fn formats_discard_and_no_value_headers() {
-        let source = "function _F()-| :\r\n\t_=1; _ /*why*/=/*value*/2\r\n_F()";
-        let expected = "function _F() -|:\n\t_ = 1\n\t_ /*why*/ = /*value*/2\n_F()\n";
+        let source = "procedure _F() :\r\n\t_=1; _ /*why*/=/*value*/2\r\n_F()";
+        let expected = "procedure _F():\n\t_ = 1\n\t_ /*why*/ = /*value*/2\n_F()\n";
         assert_eq!(format(source).unwrap(), expected);
         assert_eq!(format(expected).unwrap(), expected);
         for bad in [
             "_ := F()",
             "Output(_)",
             "int _ := 1",
+            "function F() -|:\n\tOutput(1)",
             "function F() - |:\n\tOutput(1)",
         ] {
             assert!(format(bad).is_err(), "{bad}");

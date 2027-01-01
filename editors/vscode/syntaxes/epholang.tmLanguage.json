@@ -91,7 +91,7 @@
       "patterns": [
         {
           "name": "punctuation.separator.return-type.epholang",
-          "match": "->|-\\|"
+          "match": "->"
         },
         {
           "name": "keyword.operator.discard.epholang",
@@ -114,8 +114,20 @@
           "match": "<=|>="
         },
         {
+          "name": "meta.datatable.declaration.epholang",
+          "match": "\\b(datatable)\\s+((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.epholang"
+            },
+            "2": {
+              "name": "entity.name.type.epholang"
+            }
+          }
+        },
+        {
           "name": "meta.function.declaration.epholang",
-          "match": "\\b(function)(\\s+)((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+          "match": "\\b(function|procedure)(\\s+)((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
           "captures": {
             "1": {
               "name": "storage.type.function.epholang"
@@ -153,12 +165,27 @@
           }
         },
         {
+          "name": "meta.cell.access.epholang",
+          "match": "\\b((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)(:)((?!_\\b)[A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "variable.other.readwrite.epholang"
+            },
+            "2": {
+              "name": "punctuation.accessor.epholang"
+            },
+            "3": {
+              "name": "variable.other.property.epholang"
+            }
+          }
+        },
+        {
           "name": "keyword.control.epholang",
           "match": "\\b(?:if|else|loop|in|return|import|break|skip)\\b"
         },
         {
           "name": "storage.type.function.epholang",
-          "match": "\\bfunction\\b"
+          "match": "\\b(?:function|procedure)\\b"
         },
         {
           "name": "storage.type.epholang",

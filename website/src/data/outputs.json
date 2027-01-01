@@ -4,5 +4,6 @@
   "03_loops.epho": "1\n2\n3\nfirst\nsecond\n",
   "04_lists.epho": "list{10, 15, 20, 30}\nCount: 4\nContains 15: true\n",
   "05_strings.epho": "HELLO EPHOLANG\nlist{a, b, c}\n",
-  "07_types.epho": "Converted: 42\n"
+  "07_types.epho": "Converted: 42\n",
+  "08_datatables.epho": "50, 100\n75, 100\n"
 }

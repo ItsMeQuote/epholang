@@ -34,6 +34,8 @@ jobs:
               - 'website/scripts/verify-examples.mjs'
               - '.github/workflows/website.yml'
   site:
+    outputs:
+      published: ${{ steps.release.outputs.published }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,8 +53,21 @@ jobs:
       - run: node scripts/check-built-site.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+      - name: Require published asset metadata before deployment
+        id: release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(jq -r .tag src/data/release.json)" == "$(jq -r .version ../editors/vscode/package.json)" ]]; then
+            node scripts/check.mjs --published
+            npm run release:update -- --tag "$(jq -r .tag src/data/release.json)" --check
+            echo 'published=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Deployment deferred until the stable release snapshot is committed.'
+          fi
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        if: steps.release.outputs.published == 'true'
         with:
           path: website/dist
   examples:
@@ -70,7 +85,7 @@ jobs:
         working-directory: website
   deploy:
     needs: [site, examples]
-    if: always() && needs.site.result == 'success' && (needs.examples.result == 'success' || needs.examples.result == 'skipped') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: always() && needs.site.outputs.published == 'true' && needs.site.result == 'success' && (needs.examples.result == 'success' || needs.examples.result == 'skipped') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
