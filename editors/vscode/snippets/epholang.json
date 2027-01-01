@@ -70,11 +70,11 @@
       "\t$0"
     ]
   },
-  "Function without a result": {
-    "prefix": "function-no-result",
-    "description": "Declare a function that finishes at the end of its body",
+  "Procedure": {
+    "prefix": "procedure",
+    "description": "Declare an Epholang procedure",
     "body": [
-      "function ${1:Display}() -|:",
+      "procedure ${1:Display}():",
       "\tOutput(${2:\"Hello\"})",
       "$0"
     ]

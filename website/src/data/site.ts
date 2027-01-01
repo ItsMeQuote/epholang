@@ -63,7 +63,7 @@ export const features = [
     ru.typedFunctions,
     "Typed functions",
     ru.functionHeadersDeclareAResultTypeWithOr,
-    "Function headers declare a result type with -> or mark the absence of a value with -|.",
+    "Use function with -> for a typed result. Use procedure for a call that produces no value.",
     "function Square(int value) -> int:",
   ],
   [

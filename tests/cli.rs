@@ -87,7 +87,7 @@ fn invalid_syntax_gets_a_position_and_leaves_the_file_untouched() {
 #[test]
 fn discard_evaluates_once_preserves_order_and_propagates_runtime_errors() {
     let program = Program::new(concat!(
-        "function Display(str text) -|:\n\tOutput(text)\n",
+        "procedure Display(str text):\n\tOutput(text)\n",
         "function Count() -> int:\n\tDisplay(\"C\")\n\treturn int 7\n",
         "function Find() -> none:\n\tDisplay(\"F\")\n\treturn none null\n",
         "function Once() -> bool:\n\tDisplay(\"?\")\n\treturn bool true\n",

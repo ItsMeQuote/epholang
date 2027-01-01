@@ -8,7 +8,6 @@ use super::{Diagnostic, EResult, Lexed, Parser, Span, Token, TokenKind, lex_sour
 enum PieceKind {
     Code,
     Colon,
-    NoValueMarker,
     DiscardEquals,
     Comment,
     Separator,
@@ -43,8 +42,6 @@ pub(crate) fn format(source: &str) -> EResult<String> {
                 PieceKind::Separator
             } else if token.symbol(":") {
                 PieceKind::Colon
-            } else if token.symbol("-|") {
-                PieceKind::NoValueMarker
             } else if after_discard && token.symbol("=") {
                 PieceKind::DiscardEquals
             } else {
@@ -146,10 +143,7 @@ fn render(
             });
             output.extend(std::iter::repeat_n('\t', depth));
         } else if after_discard_equals
-            || matches!(
-                piece.kind,
-                PieceKind::NoValueMarker | PieceKind::DiscardEquals
-            )
+            || matches!(piece.kind, PieceKind::DiscardEquals)
             || (!matches!(piece.kind, PieceKind::Colon) && gap.contains([' ', '\t']))
         {
             output.push(' ');
@@ -208,14 +202,15 @@ mod tests {
 
     #[test]
     fn formats_discard_and_no_value_headers() {
-        let source = "function _F()-| :\r\n\t_=1; _ /*why*/=/*value*/2\r\n_F()";
-        let expected = "function _F() -|:\n\t_ = 1\n\t_ /*why*/ = /*value*/2\n_F()\n";
+        let source = "procedure _F() :\r\n\t_=1; _ /*why*/=/*value*/2\r\n_F()";
+        let expected = "procedure _F():\n\t_ = 1\n\t_ /*why*/ = /*value*/2\n_F()\n";
         assert_eq!(format(source).unwrap(), expected);
         assert_eq!(format(expected).unwrap(), expected);
         for bad in [
             "_ := F()",
             "Output(_)",
             "int _ := 1",
+            "function F() -|:\n\tOutput(1)",
             "function F() - |:\n\tOutput(1)",
         ] {
             assert!(format(bad).is_err(), "{bad}");

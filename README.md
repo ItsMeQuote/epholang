@@ -111,7 +111,7 @@ cargo run -- run examples/03_loops.epho
 
 Use the extension and CLI from the same version of Epholang. To try the extension from this checkout, open a VS Code Extension Development Host with `--extensionDevelopmentPath` set to the full path of `editors/vscode`. If the matching CLI is outside your `PATH`, set `epholang.executablePath` to its full path.
 
-Epholang files use tabs and format on save by default. The VS Code **Format Document** command also invokes EphoFMT. The extension highlights `-|` and the discard marker. EphoFMT formats `_=F()` as `_ = F()`. Use `check` to verify that `F()` produces a value.
+Epholang files use tabs and format on save by default. The VS Code **Format Document** command also invokes EphoFMT. The extension highlights `procedure` and the discard marker. EphoFMT formats `_=F()` as `_ = F()`. Use `check` to verify that `F()` produces a value.
 
 ## Language at a glance
 
@@ -122,6 +122,7 @@ Epholang files use tabs and format on save by default. The VS Code **Format Docu
 | Lists       | `ls<int>`, `ls<flt>`, `ls<str>`, `ls<bool>`, `ls<none>` — one level deep |
 | Variables   | `int age := 20` and `age = 21`                                           |
 | Functions   | `function Square(int x) -> int:`                                         |
+| Procedures  | `procedure Display(str text):`                                           |
 | Conditions  | `if …: / else if …: / else:`                                             |
 | Loops       | `loop condition:` or `loop item in items:`                               |
 | Strings     | `Output("Hello, #{name}!\n")`                                            |
@@ -131,10 +132,10 @@ Epholang files use tabs and format on save by default. The VS Code **Format Docu
 
 **Strings** support nested interpolation, such as `"Result: #{strings:Repeat("Hi #{name}", 2)}"`. Keep each interpolation on one physical line. Escapes such as `\n` and `\"` are still available in string text.
 
-**Functions** are declared at the top level before use. Each parameter has an explicit type. Default arguments and recursion are forbidden. In a function declared with `-> T`, every path must return a value with a typed `return T expression`. The marker `-|` is valid only in a function header. Such a function finishes at the end of its body and forbids every form of `return`.
+**Functions and procedures** are declared at the top level before use. Each parameter has an explicit type. Default arguments and recursion are forbidden. In a function declared with `-> T`, every path must return a value with a typed `return T expression`. Starting with 0.4.0 Gamma, declare a procedure with `procedure` and omit the result type. A procedure finishes at the end of its body and forbids every form of `return`.
 
 ```epholang
-function Display(str message) -|:
+procedure Display(str message):
 	Output(message)
 
 function Find() -> none:

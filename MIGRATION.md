@@ -1,3 +1,7 @@
+# Migrating to Epholang 0.4.0 “Gamma” (unreleased)
+
+Replace `function Display(int result) -|:` with `procedure Display(int result):`. The word `procedure` is now reserved. The procedure body, calls such as `Display(42)` and function declarations with `-> T` stay the same.
+
 # Migrating from Epholang 0.2 to 0.3 (β)
 
 | 0.2 | 0.3 |
