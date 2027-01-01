@@ -16,7 +16,7 @@
   <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/version-0.3.1-blue" alt="Version"></a>
   <img src="https://img.shields.io/badge/implemented%20in-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ItsMeQuote/epholang" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License"></a>
   <a href="https://github.com/ItsMeQuote/epholang/actions/workflows/ci.yml"><img src="https://github.com/ItsMeQuote/epholang/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -258,4 +258,4 @@ The language design — including its syntax, semantics, rules, and design decis
 
 Updates and discussion (in Russian): [t.me/epholang](https://t.me/epholang).
 
-Licensed under [MIT](LICENSE).
+Licensed under [GNU General Public License v3.0 or later (GPL-3.0-or-later)](LICENSE).

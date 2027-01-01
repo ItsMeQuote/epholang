@@ -16,7 +16,7 @@
   <a href="https://github.com/ItsMeQuote/epholang/releases/tag/0.3.1"><img src="https://img.shields.io/badge/версия-0.3.1-blue" alt="Версия"></a>
   <img src="https://img.shields.io/badge/реализация-Rust-orange" alt="Rust">
   <a href="https://github.com/ItsMeQuote/epholang/stargazers"><img src="https://img.shields.io/github/stars/ItsMeQuote/epholang" alt="Звёзды"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ItsMeQuote/epholang" alt="Лицензия"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="Лицензия"></a>
   <a href="https://github.com/ItsMeQuote/epholang/actions/workflows/ci.yml"><img src="https://github.com/ItsMeQuote/epholang/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -219,4 +219,4 @@ Output("Можно преобразовать: #{types:IsConvertible("42", int)}
 
 Новости и обсуждение (на русском): [t.me/epholang](https://t.me/epholang).
 
-Лицензия — [MIT](LICENSE).
+Лицензия — [GNU General Public License версии 3 или более поздней (GPL-3.0-or-later)](LICENSE).

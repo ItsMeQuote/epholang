@@ -5,7 +5,7 @@
   "description": "Syntax highlighting, snippets, and EphoFMT formatting for Epholang.",
   "version": "0.3.1",
   "publisher": "itsmequote",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "engines": {
     "vscode": "^1.90.0"
   },

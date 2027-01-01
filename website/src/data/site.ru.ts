@@ -4,7 +4,7 @@ export const ru = {
   currentImplementation: "Текущая реализация",
   theRustInterpreterWalksTheSyntaxTreeAfter: "Интерпретатор написан на Rust и обходит синтаксическое дерево после статической проверки. Расширение VS Code обеспечивает подсветку и сниппеты.",
   authorshipAndLicense: "Авторство и лицензия",
-  theLanguageDesignSyntaxSemanticsAndRulesAre: "Дизайн языка, его синтаксис, семантика и правила разработаны ItsMeQuote. Реализация создавалась с помощью ИИ. Исходный код распространяется по лицензии MIT.",
+  theLanguageDesignSyntaxSemanticsAndRulesAre: "Дизайн языка, его синтаксис, семантика и правила разработаны ItsMeQuote. Реализация создавалась с помощью ИИ. Исходный код распространяется по лицензии GPL-3.0-or-later.",
   takePart: "Участие в проекте",
   sourceCode: "Исходный код",
   reportABugOrSuggestAnImprovement: "Сообщить об ошибке или предложить улучшение",

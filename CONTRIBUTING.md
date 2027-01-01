@@ -206,7 +206,7 @@ A separate Code of Conduct will describe community standards in more detail.
 
 ## License
 
-By submitting a contribution, you agree that it will be distributed under the project's [MIT License](LICENSE).
+By submitting a contribution, you agree that it will be distributed under the project's [GPL-3.0-or-later](LICENSE).
 
 ## Thank you
 
