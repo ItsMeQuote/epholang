@@ -277,3 +277,85 @@ fn datatable_initializers_run_once_in_source_order() {
     );
     assert_eq!(result.stdout, b"BA two one");
 }
+
+#[test]
+fn mixed_logical_operators_require_grouping_in_every_expression_context() {
+    for source in [
+        "_ = true && false || true",
+        "_ = true || false && true",
+        "_ = (true && false || true)",
+        "_ = (true || (false && true) && false)",
+        "_ = !(true && false || true)",
+        "bool value := true || false && true",
+        "bool value := true\nvalue = true && false || true",
+        "if true && false\n\t|| true:\n\tOutput(1)",
+        "loop true || false\n\t&& true:\n\tbreak",
+        "function F() -> bool:\n\treturn bool true || false && true",
+        "Output(true && false || true)",
+        "_ = list<bool>{true || false && true}",
+        "Output(\"#{true || false && true}\")",
+        r##"Output("#{Length("#{true && false || true}")}")"##,
+        "datatable flag:\n\tbool value\n_ = flag(\n\tbool value = true && false || true\n)",
+    ] {
+        let program = Program::new(source);
+        for command in ["parse", "check", "run", "format"] {
+            let result = program.command(&[command]);
+            assert!(!result.status.success(), "{command}: {source}");
+            assert!(
+                String::from_utf8_lossy(&result.stderr)
+                    .contains("Mixing '&&' and '||' requires explicit grouping"),
+                "{command}: {source}\n{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            assert_eq!(program.read(), source);
+        }
+    }
+}
+
+#[test]
+fn explicit_logical_groups_survive_formatting_and_short_circuit() {
+    let program = Program::new(concat!(
+        "function Either(bool a, bool b) -> bool:\n\treturn bool a || b\n",
+        "function Both(bool a, bool b) -> bool:\n\treturn bool a && b\n",
+        "Output(false && (true || 1 / 0 == 0.0));",
+        "Output(true || (false && 1 / 0 == 0.0))\n",
+        "Output((false || true) && (true || false))\n",
+        "Output((true && false) || true)\n",
+        "Output(Either(false && false, true || false))\n",
+        "Output(\"#{false || (true && false)}\")\n",
+        "Output(Both(true && true && true, false || false || true))\n",
+        "Output(3 * 2 == 6 && 2 + 3 * 4 == 14)\n",
+    ));
+    assert!(program.command(&["format"]).status.success());
+    assert!(program.command(&["format", "--check"]).status.success());
+    let result = program.command(&["run"]);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(result.stdout, b"falsetruetruetruetruefalsetruetrue");
+}
+
+#[test]
+fn grouped_operands_run_left_to_right_and_skip_unused_input() {
+    let program = Program::new(concat!(
+        "Output((Input(\"A\") == \"first\" && Input(\"B\") == \"second\")",
+        " || Input(\"skipped\") == \"unexpected\")\n",
+        "Output(Input(\"C\") == \"last\")",
+    ));
+    let input = program.directory.join("input.txt");
+    fs::write(&input, "first\nsecond\nlast\n").unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_epholang"))
+        .arg("run")
+        .arg(&program.path)
+        .stdin(fs::File::open(input).unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(result.stdout, b"ABtrueCtrue");
+}

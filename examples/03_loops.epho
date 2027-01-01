@@ -1,5 +1,7 @@
 int counter := 1
-loop counter < 4:
+/* Parentheses group the two stopping conditions. */
+loop (counter < 4 || counter == 0)
+	&& counter > 0:
 	Output("#{counter}\n")
 	counter = counter + 1
 
